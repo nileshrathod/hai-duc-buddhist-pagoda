@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
-import {Menu} from 'lucide-react';
+import {LayoutDashboard, Menu} from 'lucide-react';
 import {PRIMARY_NAV_LINKS} from '../data/siteConfig';
 import {PagodaLogo} from './PagodaLogo';
 import {ThemeToggle} from './ThemeToggle';
@@ -25,6 +25,8 @@ export function SiteHeader() {
   const closeMenu = useCallback(() => setMobileMenuOpen(false), []);
   const isVisitActive =
     location.pathname === '/visit' || location.pathname.startsWith('/visit/');
+  const isAdminActive =
+    location.pathname === '/admin' || location.pathname.startsWith('/admin/');
 
   return (
     <>
@@ -36,18 +38,18 @@ export function SiteHeader() {
         }`}
         style={{backgroundColor: 'var(--header-bg)'}}
       >
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-6 lg:gap-8 px-4 sm:px-6 lg:px-8 h-[68px]">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3 lg:gap-5 xl:gap-8 px-4 sm:px-6 lg:px-8 h-[68px]">
           <Link
             to="/"
             aria-label="Hai Duc Buddhist Pagoda — Return to homepage"
-            className="focus-visible:outline-none"
+            className="focus-visible:outline-none shrink-0"
           >
             <PagodaLogo />
           </Link>
 
           <nav
             aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-7"
+            className="hidden lg:flex items-center gap-5 xl:gap-7"
           >
             {PRIMARY_NAV_LINKS.map((item) => {
               const isActive =
@@ -87,9 +89,20 @@ export function SiteHeader() {
             <ThemeToggle />
 
             <Link
+              to="/admin"
+              aria-current={isAdminActive ? 'page' : undefined}
+              title="Open Admin Portal (Client Demonstration)"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 py-2 rounded-md border border-[#1B5C61] bg-[#1F656A] text-[#FFFFFF] text-xs sm:text-sm font-medium hover:bg-[#174F53] hover:border-[#144549] dark:border-[#4BA3AA]/55 dark:bg-[#23747A] dark:text-[#F6FBFB] dark:hover:bg-[#2C8A91] dark:hover:border-[#6AC4CB]/70 transition-colors duration-200 whitespace-nowrap shrink-0"
+            >
+              <LayoutDashboard className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">Admin Portal</span>
+              <span className="sm:hidden">Admin</span>
+            </Link>
+
+            <Link
               to="/visit"
               aria-current={isVisitActive ? 'page' : undefined}
-              className="hidden sm:inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-md bg-[var(--accent-gold)] text-[#FFFFFF] text-sm font-medium hover:bg-[var(--accent-gold-hover)] transition-colors duration-200 whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-md bg-[var(--accent-gold)] text-[#FFFFFF] text-sm font-medium hover:bg-[var(--accent-gold-hover)] transition-colors duration-200 whitespace-nowrap shrink-0"
             >
               Plan Your Visit
             </Link>
