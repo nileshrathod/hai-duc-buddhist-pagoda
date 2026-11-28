@@ -1,15 +1,12 @@
 import {Link} from 'react-router-dom';
-import {MapPin, Phone} from 'lucide-react';
-import {
-  PRIMARY_NAV_LINKS,
-  SECONDARY_NAV_LINKS,
-  UNCONFIRMED_PLACEHOLDERS,
-  VERIFIED_TEMPLE_INFO,
-} from '../data/siteConfig';
+import {Mail, MapPin, Phone} from 'lucide-react';
+import {PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 import {PagodaLogo} from './PagodaLogo';
 import {SocialLocationLinks} from './SocialLocationLinks';
 
 export function SiteFooter() {
+  const {templeInfo, websiteSettings} = useSiteData();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -21,12 +18,10 @@ export function SiteFooter() {
               <PagodaLogo />
             </Link>
             <p className="text-sm leading-relaxed max-w-sm text-[var(--text-secondary)]">
-              A peaceful sanctuary serving the Vietnamese Mahayana Buddhist community and
-              welcoming visitors in Regina, Saskatchewan to explore Buddhist wisdom,
-              compassion, and quiet reflection.
+              {templeInfo.footerText}
             </p>
             <p className="text-xs leading-relaxed text-[var(--text-tertiary)] max-w-sm">
-              {UNCONFIRMED_PLACEHOLDERS.visitingHoursNotice}
+              {templeInfo.openingHours || templeInfo.openingHoursPlaceholderNote}
             </p>
           </div>
 
@@ -36,19 +31,13 @@ export function SiteFooter() {
             </h2>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link
-                  to="/"
-                  className="hover:text-[var(--accent-gold)] transition-colors"
-                >
+                <Link to="/" className="hover:text-[var(--accent-gold)] transition-colors">
                   Home
                 </Link>
               </li>
               {PRIMARY_NAV_LINKS.map((item) => (
                 <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="hover:text-[var(--accent-gold)] transition-colors"
-                  >
+                  <Link to={item.to} className="hover:text-[var(--accent-gold)] transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -63,10 +52,7 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               {SECONDARY_NAV_LINKS.map((item) => (
                 <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="hover:text-[var(--accent-gold)] transition-colors"
-                  >
+                  <Link to={item.to} className="hover:text-[var(--accent-gold)] transition-colors">
                     {item.label}
                   </Link>
                 </li>
@@ -85,15 +71,11 @@ export function SiteFooter() {
                   aria-hidden="true"
                 />
                 <div>
-                  <p className="font-medium text-[var(--text-primary)]">
-                    {VERIFIED_TEMPLE_INFO.name}
-                  </p>
-                  <p>{VERIFIED_TEMPLE_INFO.address.street}</p>
+                  <p className="font-medium text-[var(--text-primary)]">{templeInfo.name}</p>
+                  <p>{templeInfo.address.street}</p>
                   <p>
-                    {VERIFIED_TEMPLE_INFO.address.city},{' '}
-                    {VERIFIED_TEMPLE_INFO.address.province}{' '}
-                    {VERIFIED_TEMPLE_INFO.address.postalCode},{' '}
-                    {VERIFIED_TEMPLE_INFO.address.country}
+                    {templeInfo.address.city}, {templeInfo.address.province}{' '}
+                    {templeInfo.address.postalCode}, {templeInfo.address.country}
                   </p>
                 </div>
               </div>
@@ -104,30 +86,49 @@ export function SiteFooter() {
                   aria-hidden="true"
                 />
                 <a
-                  href={VERIFIED_TEMPLE_INFO.phone.href}
+                  href={templeInfo.phoneHref}
                   className="text-[var(--text-primary)] hover:text-[var(--accent-gold)] transition-colors tabular-nums"
                 >
-                  {VERIFIED_TEMPLE_INFO.phone.display}
+                  {templeInfo.phoneDisplay}
                 </a>
               </div>
+
+              {templeInfo.publicEmail && (
+                <div className="flex items-center gap-2.5">
+                  <Mail
+                    className="w-4 h-4 shrink-0 text-[var(--accent-gold)]"
+                    aria-hidden="true"
+                  />
+                  <a
+                    href={`mailto:${templeInfo.publicEmail}`}
+                    className="text-[var(--text-primary)] hover:text-[var(--accent-gold)] transition-colors"
+                  >
+                    {templeInfo.publicEmail}
+                  </a>
+                </div>
+              )}
             </address>
 
             <div className="pt-2">
-              <SocialLocationLinks variant="labeled" includeDirections />
+              <SocialLocationLinks variant="labeled" placement="footer" includeDirections />
             </div>
           </div>
         </div>
 
         <div className="mt-12 pt-6 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--text-tertiary)]">
           <p>
-            © {currentYear} {VERIFIED_TEMPLE_INFO.name}. All rights reserved.
+            © {currentYear} {templeInfo.copyrightText}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/privacy" className="hover:text-[var(--text-primary)] transition-colors">
               Privacy Policy
             </Link>
-            <span aria-hidden="true">·</span>
-            <span>Prototype website — sample events &amp; placeholder photography noted</span>
+            {websiteSettings.showPrototypeFooterNotice && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>Prototype website — sample events &amp; placeholder photography noted</span>
+              </>
+            )}
           </div>
         </div>
       </div>

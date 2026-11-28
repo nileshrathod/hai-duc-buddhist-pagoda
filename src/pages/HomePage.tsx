@@ -11,14 +11,14 @@ import {GalleryGrid} from '../components/GalleryGrid';
 import {FullscreenGalleryViewer} from '../components/FullscreenGalleryViewer';
 import {LocationMap} from '../components/LocationMap';
 import {SocialLocationLinks} from '../components/SocialLocationLinks';
-import {GALLERY_IMAGES} from '../data/galleryData';
-import {UNCONFIRMED_PLACEHOLDERS, VERIFIED_TEMPLE_INFO} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 
 export function HomePage() {
+  const {galleryImages, templeInfo} = useSiteData();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const triggerElRef = useRef<HTMLElement | null>(null);
 
-  const previewImages = GALLERY_IMAGES.slice(0, 6);
+  const previewImages = galleryImages.slice(0, 6);
 
   const handleOpenGallery = (index: number, triggerEl: HTMLElement) => {
     triggerElRef.current = triggerEl;
@@ -95,17 +95,11 @@ export function HomePage() {
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-semibold text-[var(--text-primary)]">
-                      {VERIFIED_TEMPLE_INFO.name}
-                    </p>
+                    <p className="font-semibold text-[var(--text-primary)]">{templeInfo.name}</p>
+                    <p className="text-[var(--text-secondary)]">{templeInfo.address.street}</p>
                     <p className="text-[var(--text-secondary)]">
-                      {VERIFIED_TEMPLE_INFO.address.street}
-                    </p>
-                    <p className="text-[var(--text-secondary)]">
-                      {VERIFIED_TEMPLE_INFO.address.city},{' '}
-                      {VERIFIED_TEMPLE_INFO.address.province}{' '}
-                      {VERIFIED_TEMPLE_INFO.address.postalCode},{' '}
-                      {VERIFIED_TEMPLE_INFO.address.country}
+                      {templeInfo.address.city}, {templeInfo.address.province}{' '}
+                      {templeInfo.address.postalCode}, {templeInfo.address.country}
                     </p>
                   </div>
                 </div>
@@ -118,10 +112,10 @@ export function HomePage() {
                   <div>
                     <p className="text-xs text-[var(--text-tertiary)]">Telephone</p>
                     <a
-                      href={VERIFIED_TEMPLE_INFO.phone.href}
+                      href={templeInfo.phoneHref}
                       className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-gold)] transition-colors tabular-nums"
                     >
-                      {VERIFIED_TEMPLE_INFO.phone.display}
+                      {templeInfo.phoneDisplay}
                     </a>
                   </div>
                 </div>
@@ -134,14 +128,14 @@ export function HomePage() {
                   <div>
                     <p className="text-xs text-[var(--text-tertiary)]">Visiting Hours</p>
                     <p className="text-[var(--text-secondary)]">
-                      {UNCONFIRMED_PLACEHOLDERS.visitingHoursNotice}
+                      {templeInfo.openingHours || templeInfo.openingHoursPlaceholderNote}
                     </p>
                   </div>
                 </div>
               </div>
 
               <div className="pt-2">
-                <SocialLocationLinks variant="labeled" includeDirections />
+                <SocialLocationLinks variant="labeled" placement="home" includeDirections />
               </div>
             </div>
 

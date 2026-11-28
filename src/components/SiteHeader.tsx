@@ -5,6 +5,7 @@ import {PRIMARY_NAV_LINKS} from '../data/siteConfig';
 import {PagodaLogo} from './PagodaLogo';
 import {ThemeToggle} from './ThemeToggle';
 import {MobileNavigation} from './MobileNavigation';
+import {SocialLocationLinks} from './SocialLocationLinks';
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
@@ -76,6 +77,13 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <SocialLocationLinks
+              variant="icons"
+              placement="header"
+              includePhone
+              className="hidden xl:flex"
+            />
+
             <ThemeToggle />
 
             <Link

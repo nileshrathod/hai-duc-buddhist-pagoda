@@ -1,9 +1,12 @@
 import {Link} from 'react-router-dom';
 import {ArrowRight, MapPin, Phone} from 'lucide-react';
-import {TEMPLE_IMAGES, UNCONFIRMED_PLACEHOLDERS, VERIFIED_TEMPLE_INFO} from '../data/siteConfig';
+import {TEMPLE_IMAGES} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 import {ResilientImage} from './ResilientImage';
 
 export function HeroSection() {
+  const {templeInfo} = useSiteData();
+
   return (
     <section className="relative overflow-hidden border-b border-[var(--border-subtle)]">
       <div className="relative min-h-[76vh] sm:min-h-[82vh] flex items-end lg:items-center">
@@ -11,7 +14,7 @@ export function HeroSection() {
           <ResilientImage
             src={TEMPLE_IMAGES.heroPagoda}
             alt="Illustrative view of a traditional Vietnamese Buddhist pagoda sanctuary surrounded by lotus waters and warm golden sunlight"
-            fallbackTitle="Hai Duc Buddhist Pagoda"
+            fallbackTitle={templeInfo.name}
             loading="eager"
             className="w-full h-full object-cover object-center"
           />
@@ -32,9 +35,7 @@ export function HeroSection() {
             </h1>
 
             <p className="text-base sm:text-lg leading-relaxed text-[#E6DFD2] max-w-xl">
-              Welcome to Hai Duc Buddhist Pagoda, a place to explore Buddhist teachings, nurture
-              compassion, and connect with a community rooted in spiritual practice and cultural
-              heritage.
+              {templeInfo.shortIntro}
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -63,21 +64,24 @@ export function HeroSection() {
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="inline-flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
               <MapPin className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" aria-hidden="true" />
-              <span>{VERIFIED_TEMPLE_INFO.address.street}, Regina, SK S4T 2S5</span>
+              <span>
+                {templeInfo.address.street}, {templeInfo.address.city},{' '}
+                {templeInfo.address.provinceCode} {templeInfo.address.postalCode}
+              </span>
             </span>
             <span aria-hidden="true" className="text-[var(--border-strong)]">
               ·
             </span>
             <a
-              href={VERIFIED_TEMPLE_INFO.phone.href}
+              href={templeInfo.phoneHref}
               className="inline-flex items-center gap-1.5 hover:text-[var(--accent-gold)] transition-colors tabular-nums"
             >
               <Phone className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" aria-hidden="true" />
-              <span>{VERIFIED_TEMPLE_INFO.phone.display}</span>
+              <span>{templeInfo.phoneDisplay}</span>
             </a>
           </div>
           <p className="text-xs text-[var(--text-tertiary)]">
-            {UNCONFIRMED_PLACEHOLDERS.visitingHoursNotice}
+            {templeInfo.openingHours || templeInfo.openingHoursPlaceholderNote}
           </p>
         </div>
       </div>

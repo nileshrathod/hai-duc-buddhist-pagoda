@@ -1,7 +1,8 @@
 import React, {useEffect, useRef} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {Phone, X} from 'lucide-react';
-import {PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS, VERIFIED_TEMPLE_INFO} from '../data/siteConfig';
+import {PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 import {PagodaLogo} from './PagodaLogo';
 import {ThemeToggle} from './ThemeToggle';
 
@@ -13,6 +14,7 @@ interface MobileNavigationProps {
 
 export function MobileNavigation({isOpen, onClose, returnFocusTo}: MobileNavigationProps) {
   const location = useLocation();
+  const {templeInfo} = useSiteData();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -116,18 +118,20 @@ export function MobileNavigation({isOpen, onClose, returnFocusTo}: MobileNavigat
             </Link>
 
             <a
-              href={VERIFIED_TEMPLE_INFO.phone.href}
+              href={templeInfo.phoneHref}
               className="flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition-colors"
             >
               <Phone className="w-4 h-4 text-[var(--accent-gold)]" aria-hidden="true" />
-              <span>Call {VERIFIED_TEMPLE_INFO.phone.display}</span>
+              <span>Call {templeInfo.phoneDisplay}</span>
             </a>
           </div>
         </nav>
 
         <div className="px-5 py-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
-          <p className="font-medium text-[var(--text-primary)]">{VERIFIED_TEMPLE_INFO.name}</p>
-          <p className="mt-0.5">{VERIFIED_TEMPLE_INFO.address.street}, Regina, SK</p>
+          <p className="font-medium text-[var(--text-primary)]">{templeInfo.name}</p>
+          <p className="mt-0.5">
+            {templeInfo.address.street}, {templeInfo.address.city}, {templeInfo.address.provinceCode}
+          </p>
         </div>
       </div>
     </div>

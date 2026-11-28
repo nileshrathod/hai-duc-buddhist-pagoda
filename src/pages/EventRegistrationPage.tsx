@@ -12,8 +12,7 @@ import {
 } from 'lucide-react';
 import {PageLayout} from '../components/PageLayout';
 import {AddToCalendarMenu} from '../components/AddToCalendarMenu';
-import {getEventBySlug} from '../data/eventsData';
-import {VERIFIED_TEMPLE_INFO} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 import {submitEventRegistrationDemo, SubmissionResult} from '../services/formService';
 
 interface RegistrationErrors {
@@ -35,6 +34,7 @@ interface ConfirmedSnapshot {
 
 export function EventRegistrationPage() {
   const {slug} = useParams<{slug: string}>();
+  const {getEventBySlug, templeInfo} = useSiteData();
   const event = getEventBySlug(slug);
 
   const [fullName, setFullName] = useState('');
@@ -285,12 +285,12 @@ export function EventRegistrationPage() {
               </h1>
               <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto">
                 Online registration is not open for <strong>{event.title}</strong> (
-                {event.eventStatus}). Please telephone Hai Duc Buddhist Pagoda at{' '}
+                {event.eventStatus}). Please telephone {templeInfo.name} at{' '}
                 <a
-                  href={VERIFIED_TEMPLE_INFO.phone.href}
+                  href={templeInfo.phoneHref}
                   className="underline text-[var(--accent-gold)] tabular-nums"
                 >
-                  {VERIFIED_TEMPLE_INFO.phone.display}
+                  {templeInfo.phoneDisplay}
                 </a>{' '}
                 for current schedule information.
               </p>
@@ -333,10 +333,10 @@ export function EventRegistrationPage() {
                     confirmation only — it does not send your information to the temple or reserve
                     a seat. To confirm attendance directly, please call{' '}
                     <a
-                      href={VERIFIED_TEMPLE_INFO.phone.href}
+                      href={templeInfo.phoneHref}
                       className="underline text-[var(--accent-gold)] tabular-nums"
                     >
-                      {VERIFIED_TEMPLE_INFO.phone.display}
+                      {templeInfo.phoneDisplay}
                     </a>
                     .
                   </p>
@@ -633,11 +633,11 @@ export function EventRegistrationPage() {
                 <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
                   <AddToCalendarMenu event={event} />
                   <a
-                    href={VERIFIED_TEMPLE_INFO.phone.href}
+                    href={templeInfo.phoneHref}
                     className="flex items-center gap-2 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-gold)] tabular-nums"
                   >
                     <Phone className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
-                    <span>Questions? Call {VERIFIED_TEMPLE_INFO.phone.display}</span>
+                    <span>Questions? Call {templeInfo.phoneDisplay}</span>
                   </a>
                 </div>
               </aside>

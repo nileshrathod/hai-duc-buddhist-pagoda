@@ -4,19 +4,30 @@ import {
   ArrowRight,
   Calendar,
   Clock,
+  ExternalLink,
   Info,
   MapPin,
   Phone,
+  Repeat,
+  Star,
 } from 'lucide-react';
 import {PageLayout} from '../components/PageLayout';
 import {ResilientImage} from '../components/ResilientImage';
 import {AddToCalendarMenu} from '../components/AddToCalendarMenu';
-import {getEventBySlug, SAMPLE_EVENTS} from '../data/eventsData';
-import {VERIFIED_TEMPLE_INFO} from '../data/siteConfig';
 import {GoogleMapsBrandIcon} from '../components/BrandIcons';
+import {useSiteData} from '../context/SiteDataContext';
+import {getCategoryStyle} from '../utils/categoryStyles';
+import {isValidSafeUrl} from '../storage/siteStore';
+
+const RECURRENCE_LABELS: Record<string, string> = {
+  weekly: 'Recurring Weekly',
+  monthly: 'Recurring Monthly',
+  annual: 'Recurring Annually',
+};
 
 export function EventDetailPage() {
   const {slug} = useParams<{slug: string}>();
+  const {getEventBySlug, events, eventCategories, templeInfo} = useSiteData();
   const event = getEventBySlug(slug);
 
   if (!event) {
@@ -48,7 +59,10 @@ export function EventDetailPage() {
     );
   }
 
-  const otherEvents = SAMPLE_EVENTS.filter((item) => item.id !== event.id).slice(0, 2);
+  const otherEvents = events.filter((item) => item.id !== event.id).slice(0, 2);
+  const categoryStyle = getCategoryStyle(eventCategories, event.categoryId, event.category);
+  const bannerImage = event.resolvedImageUrl || event.imageUrl;
+  const hasValidExternalUrl = Boolean(event.externalInfoUrl && isValidSafeUrl(event.externalInfoUrl));
 
   return (
     <PageLayout
@@ -60,11 +74,11 @@ export function EventDetailPage() {
       ]}
     >
       {/* Large Event Photographic Banner */}
-      {event.imageUrl && (
+      {bannerImage ? (
         <section className="relative border-b border-[var(--border-subtle)] overflow-hidden">
           <div className="relative h-[300px] sm:h-[400px] lg:h-[440px] w-full bg-[var(--bg-elevated)]">
             <ResilientImage
-              src={event.imageUrl}
+              src={bannerImage}
               alt={event.imageAlt || event.title}
               fallbackTitle={event.title}
               loading="eager"
@@ -77,11 +91,39 @@ export function EventDetailPage() {
             <div className="absolute inset-x-0 bottom-0 z-10">
               <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10 space-y-3">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#E3C484]">
-                  <span className="uppercase tracking-[0.14em] font-medium">{event.category}</span>
+                  <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.14em] font-medium">
+                    <span
+                      aria-hidden="true"
+                      className={`w-2 h-2 rounded-full ${categoryStyle.dotClass}`}
+                    />
+                    {event.category}
+                  </span>
                   <span aria-hidden="true" className="text-white/40">
                     ·
                   </span>
                   <span className="text-[#F5F0E6]">{event.eventStatus}</span>
+                  {event.featured && (
+                    <>
+                      <span aria-hidden="true" className="text-white/40">
+                        ·
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[#E3C484]">
+                        <Star className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                        Featured
+                      </span>
+                    </>
+                  )}
+                  {event.recurrence !== 'none' && RECURRENCE_LABELS[event.recurrence] && (
+                    <>
+                      <span aria-hidden="true" className="text-white/40">
+                        ·
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[#F5F0E6]">
+                        <Repeat className="w-3.5 h-3.5" aria-hidden="true" />
+                        {RECURRENCE_LABELS[event.recurrence]}
+                      </span>
+                    </>
+                  )}
                   {event.isSampleDemo && (
                     <>
                       <span aria-hidden="true" className="text-white/40">
@@ -96,6 +138,23 @@ export function EventDetailPage() {
                 </h1>
               </div>
             </div>
+          </div>
+        </section>
+      ) : (
+        <section className="py-12 sm:py-16 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
+          <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm border font-medium ${categoryStyle.badgeClass}`}
+              >
+                <span aria-hidden="true" className={`w-2 h-2 rounded-full ${categoryStyle.dotClass}`} />
+                {event.category}
+              </span>
+              <span className="text-[var(--text-secondary)]">{event.eventStatus}</span>
+            </div>
+            <h1 className="font-serif text-3xl sm:text-5xl font-medium leading-[1.1] text-[var(--text-primary)] max-w-4xl">
+              {event.title}
+            </h1>
           </div>
         </section>
       )}
@@ -123,10 +182,10 @@ export function EventDetailPage() {
                 </strong>{' '}
                 {event.confirmationNote} Please call{' '}
                 <a
-                  href={VERIFIED_TEMPLE_INFO.phone.href}
+                  href={templeInfo.phoneHref}
                   className="underline text-[var(--accent-gold)] tabular-nums"
                 >
-                  {VERIFIED_TEMPLE_INFO.phone.display}
+                  {templeInfo.phoneDisplay}
                 </a>{' '}
                 before making travel plans.
               </p>
@@ -151,6 +210,18 @@ export function EventDetailPage() {
                   <span className="inline-flex items-center min-h-[44px] px-4 py-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-sm text-[var(--text-secondary)]">
                     {event.eventStatus} — Registration Unavailable
                   </span>
+                )}
+
+                {hasValidExternalUrl && event.externalInfoUrl && (
+                  <a
+                    href={event.externalInfoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors whitespace-nowrap"
+                  >
+                    <span>External Info / Registration</span>
+                    <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  </a>
                 )}
 
                 <AddToCalendarMenu event={event} />
@@ -304,7 +375,7 @@ export function EventDetailPage() {
                   )}
 
                   <a
-                    href={VERIFIED_TEMPLE_INFO.links.googleMapsDirections}
+                    href={templeInfo.googleMapsDirectionsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-page)] text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors"
@@ -314,11 +385,11 @@ export function EventDetailPage() {
                   </a>
 
                   <a
-                    href={VERIFIED_TEMPLE_INFO.phone.href}
+                    href={templeInfo.phoneHref}
                     className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-sm text-[var(--text-secondary)] hover:text-[var(--accent-gold)] transition-colors tabular-nums"
                   >
                     <Phone className="w-4 h-4 text-[var(--accent-gold)]" aria-hidden="true" />
-                    <span>Confirm by Phone: {VERIFIED_TEMPLE_INFO.phone.display}</span>
+                    <span>Confirm by Phone: {templeInfo.phoneDisplay}</span>
                   </a>
                 </div>
               </div>
@@ -330,7 +401,7 @@ export function EventDetailPage() {
             <div className="pt-12 border-t border-[var(--border-subtle)] space-y-6">
               <div className="flex items-center justify-between gap-4">
                 <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--text-primary)]">
-                  More Sample Events
+                  More Events &amp; Gatherings
                 </h2>
                 <Link
                   to="/events"

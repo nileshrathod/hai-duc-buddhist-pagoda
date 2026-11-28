@@ -36,8 +36,17 @@
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('hai-duc-theme');
-          var isDark = stored === 'dark';
+          var visitorPref = localStorage.getItem('hai-duc-visitor-theme');
+          var adminDefault = localStorage.getItem('hai-duc-admin-default-theme');
+          var effectivePref =
+            visitorPref === 'light' || visitorPref === 'dark' || visitorPref === 'system'
+              ? visitorPref
+              : adminDefault === 'light' || adminDefault === 'dark' || adminDefault === 'system'
+                ? adminDefault
+                : 'system';
+          var systemDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = effectivePref === 'dark' || (effectivePref === 'system' && systemDark);
           if (isDark) {
             document.documentElement.classList.add('dark');
             document.documentElement.style.colorScheme = 'dark';

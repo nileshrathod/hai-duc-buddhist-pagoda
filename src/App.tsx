@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {BrowserRouter, Route, Routes, useLocation} from 'react-router-dom';
 import {X} from 'lucide-react';
+import {SiteDataProvider, useSiteData} from './context/SiteDataContext';
 import {ThemeProvider} from './context/ThemeContext';
 import {HomePage} from './pages/HomePage';
 import {AboutPage} from './pages/AboutPage';
@@ -15,6 +16,7 @@ import {ContactPage} from './pages/ContactPage';
 import {DonatePage} from './pages/DonatePage';
 import {PrivacyPolicyPage} from './pages/PrivacyPolicyPage';
 import {NotFoundPage} from './pages/NotFoundPage';
+import {AdminPage} from './pages/admin/AdminPage';
 
 function ScrollToTopOnNavigate() {
   const {pathname, hash} = useLocation();
@@ -44,7 +46,8 @@ function ScrollToTopOnNavigate() {
   return null;
 }
 
-export default function App() {
+function ThemedRouterApp() {
+  const {websiteSettings} = useSiteData();
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   useEffect(() => {
@@ -60,7 +63,7 @@ export default function App() {
   const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
   return (
-    <ThemeProvider>
+    <ThemeProvider adminDefaultTheme={websiteSettings.defaultTheme}>
       <BrowserRouter basename={routerBase}>
         <ScrollToTopOnNavigate />
 
@@ -102,9 +105,19 @@ export default function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/donate" element={<DonatePage />} />
           <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/*" element={<AdminPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </ThemeProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <SiteDataProvider>
+      <ThemedRouterApp />
+    </SiteDataProvider>
   );
 }

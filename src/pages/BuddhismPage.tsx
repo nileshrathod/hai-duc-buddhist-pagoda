@@ -6,8 +6,10 @@ import {PageBanner} from '../components/PageBanner';
 import {ResilientImage} from '../components/ResilientImage';
 import {BUDDHISM_CHAPTERS} from '../data/buddhismContent';
 import {TEMPLE_IMAGES} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 
 export function BuddhismPage() {
+  const {templeInfo} = useSiteData();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeId, setActiveId] = useState<string>(BUDDHISM_CHAPTERS[0].id);
@@ -90,7 +92,7 @@ export function BuddhismPage() {
       <PageBanner
         eyebrow="Dharma Study & Philosophy"
         title="Buddhism & Philosophy"
-        subtitle="An accessible introduction to Buddhist wisdom, compassion, mindfulness, and ethical living — written for newcomers and lifelong students alike."
+        subtitle={templeInfo.buddhismIntro}
         imageUrl={TEMPLE_IMAGES.goldenBuddhaAltar}
         imageAlt="Illustrative golden Buddha sanctuary statue illuminated by soft daylight"
       />

@@ -5,23 +5,22 @@ import {PageBanner} from '../components/PageBanner';
 import {LocationMap} from '../components/LocationMap';
 import {SocialLocationLinks} from '../components/SocialLocationLinks';
 import {VISITOR_ETIQUETTE_GUIDELINES} from '../data/traditionsData';
-import {
-  TEMPLE_IMAGES,
-  UNCONFIRMED_PLACEHOLDERS,
-  VERIFIED_TEMPLE_INFO,
-} from '../data/siteConfig';
+import {TEMPLE_IMAGES} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 
 export function VisitPage() {
+  const {templeInfo} = useSiteData();
+
   return (
     <PageLayout
       title="Visit Us"
-      description="Plan your visit to Hai Duc Buddhist Pagoda at 901 Cameron Street, Regina, Saskatchewan. Interactive Google Map, directions, telephone number, and visitor etiquette."
+      description={`Plan your visit to ${templeInfo.name} at ${templeInfo.address.fullSingleLine}. Interactive Google Map, directions, telephone number, and visitor etiquette.`}
       breadcrumbs={[{label: 'Visit Us'}]}
     >
       <PageBanner
         eyebrow="Plan Your Visit"
-        title="Visiting Hai Duc Buddhist Pagoda"
-        subtitle="Directions to 901 Cameron Street in Regina, telephone contact to confirm visiting hours, and gentle etiquette guidance for guests."
+        title={`Visiting ${templeInfo.name}`}
+        subtitle={`Directions to ${templeInfo.address.street} in ${templeInfo.address.city}, telephone contact to confirm visiting hours, and gentle etiquette guidance for guests.`}
         imageUrl={TEMPLE_IMAGES.lotusGarden}
         imageAlt="Illustrative blooming lotus flowers in a peaceful pagoda pond"
       />
@@ -44,16 +43,16 @@ export function VisitPage() {
                     />
                     <div>
                       <p className="font-semibold text-[var(--text-primary)]">
-                        {VERIFIED_TEMPLE_INFO.name}
+                        {templeInfo.name}
                       </p>
                       <p className="text-[var(--text-secondary)]">
-                        {VERIFIED_TEMPLE_INFO.address.street}
+                        {templeInfo.address.street}
                       </p>
                       <p className="text-[var(--text-secondary)]">
-                        {VERIFIED_TEMPLE_INFO.address.city},{' '}
-                        {VERIFIED_TEMPLE_INFO.address.province}{' '}
-                        {VERIFIED_TEMPLE_INFO.address.postalCode},{' '}
-                        {VERIFIED_TEMPLE_INFO.address.country}
+                        {templeInfo.address.city},{' '}
+                        {templeInfo.address.province}{' '}
+                        {templeInfo.address.postalCode},{' '}
+                        {templeInfo.address.country}
                       </p>
                     </div>
                   </div>
@@ -66,10 +65,10 @@ export function VisitPage() {
                     <div>
                       <p className="text-xs text-[var(--text-tertiary)]">Telephone</p>
                       <a
-                        href={VERIFIED_TEMPLE_INFO.phone.href}
+                        href={templeInfo.phoneHref}
                         className="text-base font-medium text-[var(--accent-gold)] hover:underline tabular-nums"
                       >
-                        {VERIFIED_TEMPLE_INFO.phone.display}
+                        {templeInfo.phoneDisplay}
                       </a>
                     </div>
                   </div>
@@ -81,13 +80,16 @@ export function VisitPage() {
                     />
                     <div>
                       <p className="text-xs text-[var(--text-tertiary)]">Visiting Hours</p>
-                      <p className="text-[var(--text-primary)] font-medium">
-                        {UNCONFIRMED_PLACEHOLDERS.visitingHoursNotice}
+                      <p className="text-[var(--text-primary)] font-medium whitespace-pre-line">
+                        {templeInfo.openingHours.trim()
+                          ? templeInfo.openingHours
+                          : templeInfo.openingHoursPlaceholderNote}
                       </p>
-                      <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-                        Hours may vary on lunar calendar observances, holidays, and community
-                        ceremonies. Calling ahead ensures a welcoming arrival.
-                      </p>
+                      {templeInfo.visitorInstructions.trim() && (
+                        <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed whitespace-pre-line">
+                          {templeInfo.visitorInstructions}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -96,7 +98,7 @@ export function VisitPage() {
                   <p className="text-xs uppercase tracking-wider font-medium text-[var(--text-tertiary)]">
                     Directions &amp; Community Links
                   </p>
-                  <SocialLocationLinks variant="labeled" includeDirections />
+                  <SocialLocationLinks variant="labeled" includeDirections placement="visit" />
                 </div>
               </div>
             </div>
@@ -105,7 +107,7 @@ export function VisitPage() {
               <LocationMap heightClass="h-[400px] sm:h-[460px]" />
               <p className="text-xs text-[var(--text-tertiary)] leading-relaxed">
                 Map location is resolved dynamically via Google Maps Platform for{' '}
-                {VERIFIED_TEMPLE_INFO.address.fullSingleLine}.
+                {templeInfo.address.fullSingleLine}.
               </p>
             </div>
           </div>

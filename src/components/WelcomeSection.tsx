@@ -1,9 +1,13 @@
 import {Link} from 'react-router-dom';
 import {ArrowRight} from 'lucide-react';
-import {TEMPLE_IMAGES, VERIFIED_TEMPLE_INFO} from '../data/siteConfig';
+import {TEMPLE_IMAGES} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 import {ResilientImage} from './ResilientImage';
 
 export function WelcomeSection() {
+  const {templeInfo} = useSiteData();
+  const previewParagraphs = templeInfo.aboutParagraphs.slice(0, 2);
+
   return (
     <section className="py-20 lg:py-28 bg-[var(--bg-page)]">
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
@@ -20,7 +24,7 @@ export function WelcomeSection() {
               </div>
               <p className="px-4 py-3 text-xs italic font-serif text-[var(--text-tertiary)] border-t border-[var(--border-subtle)]">
                 Illustrative Vietnamese Buddhist sanctuary imagery — replaceable with authorized
-                photographs of Hai Duc Buddhist Pagoda.
+                photographs of {templeInfo.name}.
               </p>
             </div>
           </div>
@@ -30,20 +34,14 @@ export function WelcomeSection() {
               Welcome to Our Sanctuary
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-medium leading-[1.15] text-[var(--text-primary)]">
-              A Sanctuary for Peace and Reflection
+              {templeInfo.aboutHeading || 'A Sanctuary for Peace and Reflection'}
             </h2>
             <div className="space-y-4 text-[15px] sm:text-base leading-[1.75] text-[var(--text-secondary)] max-w-prose">
-              <p>
-                Located on Cameron Street in Regina, Saskatchewan, {VERIFIED_TEMPLE_INFO.name}{' '}
-                serves as a quiet refuge for the {VERIFIED_TEMPLE_INFO.traditionContext} and a
-                welcoming space for neighbours seeking stillness, contemplation, and understanding.
-              </p>
-              <p>
-                Rooted in the timeless Buddhist principles of mindfulness, ethical living, and
-                compassion for all beings, a pagoda offers space to pause amid the rhythm of modern
-                life — to honour heritage, remember loved ones, study the Dharma, and cultivate
-                harmony within oneself and the wider community.
-              </p>
+              {previewParagraphs.length > 0 ? (
+                previewParagraphs.map((paragraph, idx) => <p key={idx}>{paragraph}</p>)
+              ) : (
+                <p>{templeInfo.shortIntro}</p>
+              )}
             </div>
 
             <div className="pt-2">

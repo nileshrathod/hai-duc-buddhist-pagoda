@@ -1,9 +1,10 @@
 import React, {useEffect, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {ArrowUp, ChevronRight} from 'lucide-react';
+import {ArrowRight, ArrowUp, ChevronRight, Megaphone} from 'lucide-react';
 import {SiteHeader} from './SiteHeader';
 import {SiteFooter} from './SiteFooter';
 import {usePageMeta} from '../hooks/usePageMeta';
+import {useSiteData} from '../context/SiteDataContext';
 
 export interface BreadcrumbItem {
   label: string;
@@ -19,6 +20,7 @@ interface PageLayoutProps {
 
 export function PageLayout({title, description, breadcrumbs, children}: PageLayoutProps) {
   usePageMeta({title, description});
+  const {websiteSettings} = useSiteData();
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -34,6 +36,9 @@ export function PageLayout({title, description, breadcrumbs, children}: PageLayo
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
+  const showAnnouncement =
+    websiteSettings.announcementEnabled && websiteSettings.announcementText.trim().length > 0;
+
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
       <a
@@ -42,6 +47,31 @@ export function PageLayout({title, description, breadcrumbs, children}: PageLayo
       >
         Skip to main content
       </a>
+
+      {showAnnouncement && (
+        <div
+          role="region"
+          aria-label="Temple announcement"
+          className="border-b border-[var(--accent-gold)]/30 bg-[var(--accent-gold-soft)] text-[var(--text-primary)]"
+        >
+          <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-center">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-gold)]">
+              <Megaphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{websiteSettings.announcementTitle || 'Announcement'}:</span>
+            </span>
+            <span className="text-[var(--text-primary)]">{websiteSettings.announcementText}</span>
+            {websiteSettings.announcementLinkLabel && websiteSettings.announcementLinkTo && (
+              <Link
+                to={websiteSettings.announcementLinkTo}
+                className="inline-flex items-center gap-1 font-medium text-[var(--accent-gold)] underline hover:text-[var(--accent-gold-hover)]"
+              >
+                <span>{websiteSettings.announcementLinkLabel}</span>
+                <ArrowRight className="w-3 h-3" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
 
       <SiteHeader />
 

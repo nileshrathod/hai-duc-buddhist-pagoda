@@ -1,14 +1,14 @@
 import {useEffect, useRef, useState} from 'react';
 import {CalendarPlus, ChevronDown, Download, ExternalLink} from 'lucide-react';
-import {TempleEvent} from '../data/eventsData';
 import {
   buildGoogleCalendarUrl,
   buildOutlookCalendarUrl,
+  CalendarExportableEvent,
   downloadEventIcs,
 } from '../utils/calendarExport';
 
 interface AddToCalendarMenuProps {
-  event: TempleEvent;
+  event: CalendarExportableEvent;
   align?: 'left' | 'right';
 }
 
@@ -17,11 +17,18 @@ export function AddToCalendarMenu({event, align = 'left'}: AddToCalendarMenuProp
   const [downloadedNotice, setDownloadedNotice] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
   const eventUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}/events/${event.slug}` : '';
+    typeof window !== 'undefined' ? `${window.location.origin}${basePath}/events/${event.slug}` : '';
 
-  const googleUrl = buildGoogleCalendarUrl(event, eventUrl);
-  const outlookUrl = buildOutlookCalendarUrl(event, eventUrl);
+  let googleUrl = '#';
+  let outlookUrl = '#';
+  try {
+    googleUrl = buildGoogleCalendarUrl(event, eventUrl);
+    outlookUrl = buildOutlookCalendarUrl(event, eventUrl);
+  } catch {
+    // Fallback gracefully if an admin enters an unusual time span
+  }
 
   useEffect(() => {
     if (!open) return;

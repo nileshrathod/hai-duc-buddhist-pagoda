@@ -3,11 +3,8 @@ import {ArrowRight, Info} from 'lucide-react';
 import {PageLayout} from '../components/PageLayout';
 import {PageBanner} from '../components/PageBanner';
 import {ResilientImage} from '../components/ResilientImage';
-import {
-  TEMPLE_IMAGES,
-  UNCONFIRMED_PLACEHOLDERS,
-  VERIFIED_TEMPLE_INFO,
-} from '../data/siteConfig';
+import {TEMPLE_IMAGES, UNCONFIRMED_PLACEHOLDERS} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 
 const GUIDING_VALUES = [
   {
@@ -33,16 +30,18 @@ const GUIDING_VALUES = [
 ];
 
 export function AboutPage() {
+  const {templeInfo} = useSiteData();
+
   return (
     <PageLayout
       title="About Us"
-      description="Learn about Hai Duc Buddhist Pagoda in Regina, Saskatchewan — its role in the Vietnamese Mahayana Buddhist community, guiding values, and heritage."
+      description={`Learn about ${templeInfo.name} in ${templeInfo.address.city}, ${templeInfo.address.province} — its role in the ${templeInfo.traditionContext}, guiding values, and heritage.`}
       breadcrumbs={[{label: 'About Us'}]}
     >
       <PageBanner
-        eyebrow="About Hai Duc Buddhist Pagoda"
+        eyebrow={`About ${templeInfo.name}`}
         title="Rooted in Compassion, Wisdom, and Heritage"
-        subtitle="A place of quiet spiritual refuge and cultural continuity for the Vietnamese Mahayana Buddhist community and neighbours in Regina, Saskatchewan."
+        subtitle={templeInfo.shortIntro}
         imageUrl={TEMPLE_IMAGES.heroPagoda}
         imageAlt="Illustrative Vietnamese Buddhist pagoda exterior in warm golden sunlight"
       />
@@ -53,72 +52,59 @@ export function AboutPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <div className="lg:col-span-7 space-y-6">
               <p className="text-xs tracking-[0.16em] uppercase font-medium text-[var(--accent-gold)]">
-                Our Sanctuary in Regina
+                Our Sanctuary in {templeInfo.address.city}
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-medium leading-[1.15] text-[var(--text-primary)]">
-                Serving Spiritual &amp; Cultural Life on Cameron Street
+                {templeInfo.aboutHeading}
               </h2>
               <div className="space-y-4 text-[15px] sm:text-base leading-[1.8] text-[var(--text-secondary)] max-w-prose">
-                <p>
-                  Situated at {VERIFIED_TEMPLE_INFO.address.street} in Regina, Saskatchewan,{' '}
-                  {VERIFIED_TEMPLE_INFO.name} provides a dedicated space for religious observance,
-                  quiet prayer, and community belonging within the{' '}
-                  {VERIFIED_TEMPLE_INFO.traditionContext}.
-                </p>
-                <p>
-                  In Vietnamese culture, a pagoda (<em>Chùa</em>) is far more than a building. It
-                  is a gentle anchor of remembrance and renewal — a place where families mark lunar
-                  festivals, honour parents and ancestors, seek peace during times of transition,
-                  and share the timeless ethical teachings of Shakyamuni Buddha with younger
-                  generations.
-                </p>
-                <p>
-                  At the same time, Buddhist sanctuaries have historically welcomed respectful
-                  guests from all walks of life. Visitors who wish to learn about Buddhist
-                  philosophy, sit quietly in reflection, or experience cultural hospitality are
-                  warmly encouraged to connect with the temple before visiting.
-                </p>
+                {templeInfo.aboutParagraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
               </div>
             </div>
 
             <aside className="lg:col-span-5 surface-card rounded-sm p-6 sm:p-8 space-y-5">
               <h3 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
-                Verified Temple Overview
+                Temple Overview
               </h3>
               <dl className="divide-y divide-[var(--border-subtle)] text-sm">
                 <div className="py-3 flex justify-between gap-4">
                   <dt className="text-[var(--text-tertiary)]">Temple Name</dt>
                   <dd className="text-right font-medium text-[var(--text-primary)]">
-                    {VERIFIED_TEMPLE_INFO.name}
+                    {templeInfo.name}
                   </dd>
                 </div>
                 <div className="py-3 flex justify-between gap-4">
                   <dt className="text-[var(--text-tertiary)]">Tradition</dt>
-                  <dd className="text-right text-[var(--text-primary)]">
-                    Vietnamese Mahayana Buddhism
+                  <dd className="text-right text-[var(--text-primary)] capitalize">
+                    {templeInfo.traditionContext}
                   </dd>
                 </div>
                 <div className="py-3 flex justify-between gap-4">
                   <dt className="text-[var(--text-tertiary)]">Address</dt>
                   <dd className="text-right text-[var(--text-primary)]">
-                    901 Cameron Street, Regina, SK S4T 2S5
+                    {templeInfo.address.street}, {templeInfo.address.city},{' '}
+                    {templeInfo.address.provinceCode} {templeInfo.address.postalCode}
                   </dd>
                 </div>
                 <div className="py-3 flex justify-between gap-4">
                   <dt className="text-[var(--text-tertiary)]">Telephone</dt>
                   <dd className="text-right tabular-nums">
                     <a
-                      href={VERIFIED_TEMPLE_INFO.phone.href}
+                      href={templeInfo.phoneHref}
                       className="text-[var(--accent-gold)] hover:underline"
                     >
-                      {VERIFIED_TEMPLE_INFO.phone.display}
+                      {templeInfo.phoneDisplay}
                     </a>
                   </dd>
                 </div>
                 <div className="py-3 flex justify-between gap-4">
                   <dt className="text-[var(--text-tertiary)]">Historical Archive</dt>
                   <dd className="text-right text-[var(--text-secondary)]">
-                    Founding history to be confirmed by temple leadership
+                    {templeInfo.templeHistoryIsPlaceholder
+                      ? 'Founding history to be confirmed by temple leadership'
+                      : 'Updated in Temple History below'}
                   </dd>
                 </div>
               </dl>
@@ -166,10 +152,7 @@ export function AboutPage() {
               Vietnamese Mahayana Tradition
             </h2>
             <p className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]">
-              Vietnamese Mahayana Buddhism brings together serene meditation, sutra chanting,
-              devotion to Shakyamuni Buddha and Bodhisattva Avalokiteshvara (Quan Thế Âm), and
-              deep respect for family and elders. Historical milestones specific to Hai Duc
-              Buddhist Pagoda will be added here once verified and approved by temple leadership.
+              {templeInfo.templeHistory}
             </p>
           </div>
 

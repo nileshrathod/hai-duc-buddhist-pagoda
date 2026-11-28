@@ -1,10 +1,10 @@
 import React, {useCallback, useEffect, useRef} from 'react';
 import {ChevronLeft, ChevronRight, X} from 'lucide-react';
-import {GalleryImageItem} from '../data/galleryData';
+import type {GalleryDisplayItem} from './GalleryGrid';
 import {ResilientImage} from './ResilientImage';
 
 interface FullscreenGalleryViewerProps {
-  images: GalleryImageItem[];
+  images: GalleryDisplayItem[];
   activeIndex: number | null;
   onClose: () => void;
   onChangeIndex: (nextIndex: number) => void;
@@ -147,7 +147,7 @@ export function FullscreenGalleryViewer({
 
         <figure className="flex flex-col items-center justify-center max-h-full max-w-full">
           <ResilientImage
-            src={currentImage.imageUrl}
+            src={currentImage.resolvedUrl || currentImage.imageUrl || ''}
             alt={currentImage.alt}
             fallbackTitle={currentImage.title}
             loading="eager"

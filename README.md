@@ -6,7 +6,8 @@ Official web application prototype for **Hai Duc Buddhist Pagoda** in Regina, Sa
 
 This static single-page web application presents Buddhist philosophy, Vietnamese Mahayana temple traditions, sample events with dedicated detail and registration preview pages, an "Add to Calendar" export (Google Calendar, Outlook Calendar, and `.ics` download in `America/Regina` time), a uniform 4:3 photo gallery with a full-screen viewer, visiting guidance, and location links.
 
-- **Default Theme**: Opens in Light Mode for first-time visitors, with a Dark Mode toggle persisted locally via `localStorage` (`hai-duc-theme`).
+- **Automatic Light & Dark Theme**: Defaults to **System** (`prefers-color-scheme`) for first-time visitors, updates live when OS theme changes, and lets visitors manually select **Light**, **Dark**, or **System** (persisted in `localStorage` under `hai-duc-visitor-theme`, separate from the admin site default `hai-duc-admin-default-theme`).
+- **Interactive Calendar & Browser-Based Admin Panel (`/admin`)**: Includes a monthly public event calendar connected to a local browser-stored data layer (`IndexedDB` + `localStorage`) so temple reviewers can test adding events, uploading photos, editing temple information, configuring social links, and exporting/importing JSON backups without a backend server.
 - **Routing**: Uses React Router (`BrowserRouter`) configured dynamically with Vite's `base` path and an auto-generated GitHub Pages `404.html` fallback so direct links, bookmarks, `#section` anchors, and browser refreshes work at any repository subpath.
 
 ## Technology Stack
@@ -112,8 +113,34 @@ GitHub Pages hosts static browser files only and **cannot conceal private server
 
 Every push to `main` automatically runs type-checking, builds `dist/` with the exact GitHub Pages base path, and publishes the site. You can also trigger a manual build anytime from the **Actions → Deploy to GitHub Pages → Run workflow** button.
 
-## Current Limitations & Prototype Notices
+## Browser-Based Admin Panel (`/admin`) & Local Persistence
 
-- **Demonstration Forms**: The Contact Us form, Event Registration form, and Donate preview currently run in client-side demonstration mode with no backend connected. No messages, RSVPs, or payments are transmitted or stored remotely. Connecting live submissions requires an approved backend API or form service configured separately (and any secret server credentials must live on a backend service, never in GitHub Pages frontend code).
-- **Sample Events & Placeholder Photography**: Sample event schedules and illustrative Vietnamese Buddhist temple photographs are labeled transparently throughout the UI so temple leadership can replace them with confirmed schedules and authorized photographs (`src/assets/images/` and `src/data/`).
-- **Unverified Channels**: Official visiting hours, an official email address, and an official Facebook page have not been invented. Optional slots exist in `src/data/siteConfig.ts` (`verifiedEmail` and `links.facebookPage`) so temple leadership can populate them once verified.
+The website includes a dedicated client-demonstration Admin Panel accessible directly at `/admin` (intentionally omitted from public visitor navigation and footer links).
+
+### Capabilities Included
+
+- **Dashboard Overview**: Live counts of events, categories, albums, photos, social channels, and estimated browser storage usage.
+- **Events & Calendar Management**: Create, edit, search, filter, preview, and delete events (including weekly/monthly/annual recurrence, featured highlights, optional image upload, and configurable Buddhist event categories). Changes immediately update both the public Monthly Calendar and Event List in the same browser.
+- **Gallery & Album Management**: Create/edit/delete albums, upload multiple photos (JPEG, PNG, WebP, GIF up to 8 MB each) stored as Blobs in browser IndexedDB, edit titles/captions/alt text, reorder photos, and choose album cover photos.
+- **Temple Information**: Edit temple name, About Us text, temple history, Buddhism intro, address, phone, optional public email, optional visiting hours, Google Maps URLs, visitor guidance, and footer copy.
+- **Contact & Social Media Management**: Add, edit, enable/disable, reorder, and assign placements (`header`, `footer`, `home`, `visit`, `contact`) for verified and future temple channels.
+- **Appearance & Settings**: Set the site default theme (`System`, `Light`, `Dark`) without overwriting a visitor's personal manual theme override; configure an optional site-wide announcement banner; adjust gallery columns/captions and calendar defaults.
+- **Data Import, Export & Reset**: Export lightweight structured JSON or a full portable JSON backup including base64-encoded IndexedDB gallery photos, validate & preview before importing, or reset local storage back to initial verified seed data.
+
+### Browser-Local Storage Scope & Limitations
+
+- **Single-Browser Persistence**: Structured site data and uploaded photo Blobs are stored locally inside the visitor's browser using **IndexedDB** (`hai_duc_pagoda_cms_v1`) and lightweight theme keys in **`localStorage`**.
+- **No Cross-Device Sync or Public Publishing**: Edits survive page refreshes in the same browser profile on the same device, but **do not sync across devices** and **do not change the deployed website for other visitors**. Clearing browser site data removes local edits and uploaded photos.
+- **Demonstration Access Gate Only**: The `/admin` access screen uses a session-only demonstration entry button (`sessionStorage`) rather than fake client-side passwords. It is **not** production authentication.
+
+## Current Limitations & Future Production Upgrade Checklist
+
+- **Demonstration Forms**: The Contact Us form, Event Registration form, and Donate preview run in client-side demonstration mode with no backend connected.
+- **Sample Events & Placeholder Photography**: Sample event schedules and illustrative Vietnamese Buddhist temple photographs are labeled transparently so temple leadership can replace them with confirmed schedules and authorized photographs.
+- **Unverified Channels**: Official visiting hours, an official email address, and official Facebook/YouTube channels have not been invented and remain blank/optional until entered by temple leadership.
+- **Requirements for Production Launch**:
+  1. **Backend API & Persistent Database** (e.g., PostgreSQL / Cloud SQL or Firestore) replacing the browser repository in `src/storage/siteStore.ts`.
+  2. **Real Server-Side Authentication & Role-Based Access Control (RBAC)** protecting `/admin` and all write APIs with server-verified sessions/tokens.
+  3. **Cloud Object Storage & CDN** (e.g., Cloud Storage / S3 / R2) with server-side image resizing, MIME validation, and virus/content scanning for gallery uploads.
+  4. **Server-Side Form & Email Delivery** with spam/rate-limit protection for Contact inquiries and Event Registrations.
+  5. **Automated Backups & Audit Logging** for temple administrators.

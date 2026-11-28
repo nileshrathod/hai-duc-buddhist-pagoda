@@ -1,4 +1,14 @@
-import {TempleEvent} from '../data/eventsData';
+import type {EventCalendarSchedule} from '../data/eventsData';
+
+export interface CalendarExportableEvent {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  venue: string;
+  address: string;
+  calendarSchedule: EventCalendarSchedule;
+}
 
 /**
  * Regina, Saskatchewan observes Central Standard Time (UTC-06:00) year-round
@@ -55,13 +65,13 @@ function escapeIcsText(input: string): string {
     .replace(/;/g, '\\;');
 }
 
-function buildCalendarTitle(event: TempleEvent): string {
+function buildCalendarTitle(event: CalendarExportableEvent): string {
   return event.calendarSchedule.isDemoSchedule
     ? `${event.title} (Sample — Confirm with Temple)`
     : event.title;
 }
 
-function buildCalendarDescription(event: TempleEvent, eventUrl: string): string {
+function buildCalendarDescription(event: CalendarExportableEvent, eventUrl: string): string {
   const lines: string[] = [];
   if (event.calendarSchedule.isDemoSchedule) {
     lines.push(
@@ -80,7 +90,7 @@ function buildCalendarDescription(event: TempleEvent, eventUrl: string): string 
   return lines.join('\n');
 }
 
-function assertValidRange(event: TempleEvent): void {
+function assertValidRange(event: CalendarExportableEvent): void {
   const startMs = Date.parse(`${event.calendarSchedule.startIsoLocal}${REGINA_UTC_OFFSET}`);
   const endMs = Date.parse(`${event.calendarSchedule.endIsoLocal}${REGINA_UTC_OFFSET}`);
   if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
@@ -88,7 +98,7 @@ function assertValidRange(event: TempleEvent): void {
   }
 }
 
-export function buildGoogleCalendarUrl(event: TempleEvent, eventUrl: string): string {
+export function buildGoogleCalendarUrl(event: CalendarExportableEvent, eventUrl: string): string {
   assertValidRange(event);
   const startCompact = toCompactLocalTimestamp(event.calendarSchedule.startIsoLocal);
   const endCompact = toCompactLocalTimestamp(event.calendarSchedule.endIsoLocal);
@@ -105,7 +115,7 @@ export function buildGoogleCalendarUrl(event: TempleEvent, eventUrl: string): st
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
-export function buildOutlookCalendarUrl(event: TempleEvent, eventUrl: string): string {
+export function buildOutlookCalendarUrl(event: CalendarExportableEvent, eventUrl: string): string {
   assertValidRange(event);
   const startWithOffset = `${event.calendarSchedule.startIsoLocal}${REGINA_UTC_OFFSET}`;
   const endWithOffset = `${event.calendarSchedule.endIsoLocal}${REGINA_UTC_OFFSET}`;
@@ -123,7 +133,7 @@ export function buildOutlookCalendarUrl(event: TempleEvent, eventUrl: string): s
   return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
 }
 
-export function buildIcsContent(event: TempleEvent, eventUrl: string): string {
+export function buildIcsContent(event: CalendarExportableEvent, eventUrl: string): string {
   assertValidRange(event);
   const dtStamp = toUtcCompactTimestamp(new Date());
   const dtStart = toCompactLocalTimestamp(event.calendarSchedule.startIsoLocal);
@@ -164,7 +174,7 @@ export function buildIcsContent(event: TempleEvent, eventUrl: string): string {
   return `${lines.join('\r\n')}\r\n`;
 }
 
-export function downloadEventIcs(event: TempleEvent, eventUrl: string): void {
+export function downloadEventIcs(event: CalendarExportableEvent, eventUrl: string): void {
   const icsContent = buildIcsContent(event, eventUrl);
   const blob = new Blob([icsContent], {type: 'text/calendar;charset=utf-8'});
   const objectUrl = URL.createObjectURL(blob);

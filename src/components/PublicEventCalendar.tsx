@@ -1,0 +1,479 @@
+import {useEffect, useMemo, useState} from 'react';
+import {Link} from 'react-router-dom';
+import {
+  ArrowRight,
+  Calendar as CalendarIcon,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  MapPin,
+  Repeat,
+  Star,
+} from 'lucide-react';
+import type {EventCategoryItem} from '../types/cms';
+import type {ResolvedTempleEvent} from '../context/SiteDataContext';
+import {
+  CalendarOccurrence,
+  formatReginaDateLabel,
+  getCategoryStyle,
+  getOccurrencesForMonth,
+  splitLocalIso,
+} from '../utils/categoryStyles';
+
+interface PublicEventCalendarProps {
+  events: ResolvedTempleEvent[];
+  categories: EventCategoryItem[];
+  weekStartsOn?: 0 | 1;
+}
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const WEEKDAYS_SUN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAYS_MON = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+function findInitialMonth(events: ResolvedTempleEvent[]): {year: number; month: number} {
+  const upcoming = events
+    .filter((e) => e.timeframe === 'upcoming')
+    .map((e) => splitLocalIso(e.calendarSchedule.startIsoLocal).date)
+    .sort();
+  const targetIso = upcoming[0] ?? events[0]?.calendarSchedule.startIsoLocal.split('T')[0];
+  if (targetIso) {
+    const [y, m] = targetIso.split('-').map(Number);
+    if (y && m) {
+      return {year: y, month: m - 1};
+    }
+  }
+  const now = new Date();
+  return {year: now.getFullYear(), month: now.getMonth()};
+}
+
+export function PublicEventCalendar({
+  events,
+  categories,
+  weekStartsOn = 0,
+}: PublicEventCalendarProps) {
+  const initial = useMemo(() => findInitialMonth(events), [events]);
+  const [viewYear, setViewYear] = useState(initial.year);
+  const [viewMonth, setViewMonth] = useState(initial.month);
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
+
+  const monthOccurrences = useMemo(
+    () => getOccurrencesForMonth(events, viewYear, viewMonth),
+    [events, viewYear, viewMonth]
+  );
+
+  const occurrencesByDate = useMemo(() => {
+    const map = new Map<string, CalendarOccurrence[]>();
+    for (const occ of monthOccurrences) {
+      const list = map.get(occ.dateKey) ?? [];
+      list.push(occ);
+      map.set(occ.dateKey, list);
+    }
+    return map;
+  }, [monthOccurrences]);
+
+  // Select first event day in the visible month when navigating months
+  useEffect(() => {
+    if (selectedDateKey && occurrencesByDate.has(selectedDateKey)) return;
+    const firstKey = Array.from(occurrencesByDate.keys()).sort()[0] ?? null;
+    setSelectedDateKey(firstKey);
+  }, [occurrencesByDate, selectedDateKey]);
+
+  const goPrevMonth = () => {
+    if (viewMonth === 0) {
+      setViewYear((y) => y - 1);
+      setViewMonth(11);
+    } else {
+      setViewMonth((m) => m - 1);
+    }
+    setSelectedDateKey(null);
+  };
+
+  const goNextMonth = () => {
+    if (viewMonth === 11) {
+      setViewYear((y) => y + 1);
+      setViewMonth(0);
+    } else {
+      setViewMonth((m) => m + 1);
+    }
+    setSelectedDateKey(null);
+  };
+
+  const goToday = () => {
+    const now = new Date();
+    setViewYear(now.getFullYear());
+    setViewMonth(now.getMonth());
+    setSelectedDateKey(null);
+  };
+
+  const jumpToNextEventMonth = () => {
+    const target = findInitialMonth(events);
+    setViewYear(target.year);
+    setViewMonth(target.month);
+    setSelectedDateKey(null);
+  };
+
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+  const leadingEmptyDays =
+    weekStartsOn === 1 ? (firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1) : firstDayOfWeek;
+  const totalCells = Math.ceil((leadingEmptyDays + daysInMonth) / 7) * 7;
+
+  const weekdayHeaders = weekStartsOn === 1 ? WEEKDAYS_MON : WEEKDAYS_SUN;
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(
+    today.getDate()
+  ).padStart(2, '0')}`;
+
+  const selectedOccurrences = selectedDateKey ? occurrencesByDate.get(selectedDateKey) ?? [] : [];
+
+  return (
+    <div className="space-y-6">
+      {/* Calendar Header & Controls */}
+      <div className="surface-card rounded-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={goPrevMonth}
+            aria-label="Previous month"
+            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
+
+          <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--text-primary)] min-w-[190px] text-center">
+            {MONTH_NAMES[viewMonth]} {viewYear}
+          </h2>
+
+          <button
+            type="button"
+            onClick={goNextMonth}
+            aria-label="Next month"
+            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={goToday}
+            className="min-h-[38px] px-3.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] font-medium hover:border-[var(--accent-gold)] cursor-pointer"
+          >
+            Today
+          </button>
+          {events.length > 0 && (
+            <button
+              type="button"
+              onClick={jumpToNextEventMonth}
+              className="min-h-[38px] px-3.5 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--accent-gold)] font-medium hover:border-[var(--accent-gold)] cursor-pointer"
+            >
+              Next Scheduled Event
+            </button>
+          )}
+          <span className="text-[var(--text-tertiary)] pl-1">
+            Timezone: Regina, SK (CST)
+          </span>
+        </div>
+      </div>
+
+      {/* Category Color Legend (accessible: color dot + text label) */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--text-secondary)]">
+        <span className="font-medium text-[var(--text-primary)]">Categories:</span>
+        {categories.map((cat) => {
+          const style = getCategoryStyle(categories, cat.id, cat.name);
+          return (
+            <span key={cat.id} className="inline-flex items-center gap-1.5">
+              <span className={`w-2.5 h-2.5 rounded-full ${style.dotClass}`} aria-hidden="true" />
+              <span>{cat.name}</span>
+            </span>
+          );
+        })}
+      </div>
+
+      {/* Desktop & Tablet Month Grid */}
+      <div className="surface-card rounded-sm overflow-hidden">
+        <div className="grid grid-cols-7 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+          {weekdayHeaders.map((day) => (
+            <div
+              key={day}
+              className="py-2.5 px-2 text-center text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
+            >
+              {day}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 divide-x divide-y divide-[var(--border-subtle)]">
+          {Array.from({length: totalCells}).map((_, cellIdx) => {
+            const dayNum = cellIdx - leadingEmptyDays + 1;
+            const isInMonth = dayNum >= 1 && dayNum <= daysInMonth;
+
+            if (!isInMonth) {
+              return (
+                <div
+                  key={`empty-${cellIdx}`}
+                  className="min-h-[72px] sm:min-h-[112px] bg-[var(--bg-muted)]/55 p-1.5"
+                  aria-hidden="true"
+                />
+              );
+            }
+
+            const dateKey = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(
+              dayNum
+            ).padStart(2, '0')}`;
+            const dayEvents = occurrencesByDate.get(dateKey) ?? [];
+            const isToday = dateKey === todayKey;
+            const isSelected = dateKey === selectedDateKey;
+
+            return (
+              <div
+                key={dateKey}
+                onClick={() => setSelectedDateKey(dateKey)}
+                className={`min-h-[72px] sm:min-h-[112px] p-1.5 sm:p-2 transition-colors cursor-pointer flex flex-col ${
+                  isSelected
+                    ? 'bg-[var(--accent-gold-soft)]'
+                    : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/65'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedDateKey(dateKey);
+                    }}
+                    aria-label={`${formatReginaDateLabel(dateKey)}, ${dayEvents.length} ${
+                      dayEvents.length === 1 ? 'event' : 'events'
+                    }`}
+                    aria-pressed={isSelected}
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-medium tabular-nums cursor-pointer ${
+                      isToday
+                        ? 'bg-[var(--accent-gold)] text-white'
+                        : isSelected
+                          ? 'border border-[var(--accent-gold)] text-[var(--accent-gold)]'
+                          : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {dayNum}
+                  </button>
+                  {dayEvents.length > 0 && (
+                    <span className="sm:hidden text-[10px] font-medium text-[var(--accent-gold)] tabular-nums">
+                      {dayEvents.length}
+                    </span>
+                  )}
+                </div>
+
+                {/* Desktop/tablet event chips */}
+                <div className="hidden sm:flex flex-col gap-1 overflow-hidden">
+                  {dayEvents.slice(0, 3).map((occ) => {
+                    const style = getCategoryStyle(
+                      categories,
+                      occ.event.categoryId,
+                      occ.event.category
+                    );
+                    return (
+                      <button
+                        key={`${occ.event.id}-${dateKey}`}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedDateKey(dateKey);
+                        }}
+                        className={`w-full text-left px-1.5 py-1 rounded-xs text-[11px] leading-tight truncate transition-colors cursor-pointer ${style.calendarChipClass}`}
+                        title={`${occ.event.title} (${occ.event.startTimeDisplay} – ${occ.event.endTimeDisplay}) · ${occ.event.category}`}
+                      >
+                        <span className="font-medium tabular-nums mr-1">
+                          {occ.event.startTimeDisplay}
+                        </span>
+                        <span>{occ.event.title}</span>
+                      </button>
+                    );
+                  })}
+                  {dayEvents.length > 3 && (
+                    <span className="text-[10px] text-[var(--text-tertiary)] px-1">
+                      +{dayEvents.length - 3} more
+                    </span>
+                  )}
+                </div>
+
+                {/* Mobile dot indicators */}
+                {dayEvents.length > 0 && (
+                  <div className="flex sm:hidden flex-wrap gap-1 mt-auto pt-1">
+                    {dayEvents.slice(0, 4).map((occ) => {
+                      const style = getCategoryStyle(
+                        categories,
+                        occ.event.categoryId,
+                        occ.event.category
+                      );
+                      return (
+                        <span
+                          key={`${occ.event.id}-dot`}
+                          className={`w-2 h-2 rounded-full ${style.dotClass}`}
+                          aria-hidden="true"
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Selected Day / Month Agenda Details Panel */}
+      <div className="surface-card rounded-sm p-5 sm:p-6 space-y-4">
+        {selectedDateKey && selectedOccurrences.length > 0 ? (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]">
+              <div>
+                <p className="text-xs uppercase tracking-wider font-medium text-[var(--accent-gold)]">
+                  Scheduled Gatherings
+                </p>
+                <h3 className="font-serif text-2xl font-medium text-[var(--text-primary)] mt-0.5">
+                  {formatReginaDateLabel(selectedDateKey)}
+                </h3>
+              </div>
+              <span className="text-xs text-[var(--text-tertiary)] tabular-nums">
+                {selectedOccurrences.length}{' '}
+                {selectedOccurrences.length === 1 ? 'event' : 'events'}
+              </span>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {selectedOccurrences.map((occ) => {
+                const {event} = occ;
+                const style = getCategoryStyle(categories, event.categoryId, event.category);
+                return (
+                  <div
+                    key={`${event.id}-${occ.dateKey}`}
+                    className="py-4 first:pt-1 last:pb-0 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm border text-xs font-medium ${style.badgeClass}`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${style.dotClass}`}
+                            aria-hidden="true"
+                          />
+                          <span>{event.category}</span>
+                        </span>
+                        {event.featured && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-[var(--accent-gold)]/40 bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] text-xs font-medium">
+                            <Star className="w-3 h-3" aria-hidden="true" />
+                            <span>Featured</span>
+                          </span>
+                        )}
+                        {event.recurrence !== 'none' && (
+                          <span className="inline-flex items-center gap-1 text-xs text-[var(--text-tertiary)]">
+                            <Repeat className="w-3 h-3" aria-hidden="true" />
+                            <span className="capitalize">{event.recurrence}</span>
+                          </span>
+                        )}
+                        {event.isSampleDemo && (
+                          <span className="text-xs text-[var(--text-tertiary)]">
+                            · Sample Demo
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className="font-serif text-2xl font-medium text-[var(--text-primary)]">
+                        <Link
+                          to={`/events/${event.slug}`}
+                          className="hover:text-[var(--accent-gold)] transition-colors"
+                        >
+                          {event.title}
+                        </Link>
+                      </h4>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
+                        <span className="inline-flex items-center gap-1.5 tabular-nums">
+                          <Clock className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                          {event.startTimeDisplay} – {event.endTimeDisplay} (Regina, SK)
+                        </span>
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
+                          {event.venue}
+                        </span>
+                      </div>
+
+                      <p className="text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+                        {event.summary}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <Link
+                        to={`/events/${event.slug}`}
+                        className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-page)] text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors"
+                      >
+                        <span>View Details</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </Link>
+                      {event.registrationEnabled && (
+                        <Link
+                          to={`/events/${event.slug}/register`}
+                          className="inline-flex items-center justify-center min-h-[42px] px-4 py-2 rounded-md bg-[var(--accent-gold)] text-white text-sm font-medium hover:bg-[var(--accent-gold-hover)] transition-colors"
+                        >
+                          Register
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="py-6 text-center space-y-2.5">
+            <CalendarIcon
+              className="w-6 h-6 mx-auto text-[var(--accent-gold)] opacity-80"
+              aria-hidden="true"
+            />
+            <p className="font-serif text-xl font-medium text-[var(--text-primary)]">
+              {monthOccurrences.length === 0
+                ? `No events scheduled in ${MONTH_NAMES[viewMonth]} ${viewYear}`
+                : selectedDateKey
+                  ? `No events on ${formatReginaDateLabel(selectedDateKey)}`
+                  : 'Select a highlighted date to inspect its events'}
+            </p>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-md mx-auto">
+              {monthOccurrences.length === 0 && events.length > 0
+                ? 'Use the month arrows above or jump directly to the next scheduled gathering.'
+                : 'Dates marked with coloured indicators have temple events listed.'}
+            </p>
+            {monthOccurrences.length === 0 && events.length > 0 && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={jumpToNextEventMonth}
+                  className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-md border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
+                >
+                  <span>Jump to Next Scheduled Event</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -4,22 +4,21 @@ import {PageBanner} from '../components/PageBanner';
 import {ContactForm} from '../components/ContactForm';
 import {LocationMap} from '../components/LocationMap';
 import {SocialLocationLinks} from '../components/SocialLocationLinks';
-import {
-  TEMPLE_IMAGES,
-  UNCONFIRMED_PLACEHOLDERS,
-  VERIFIED_TEMPLE_INFO,
-} from '../data/siteConfig';
+import {TEMPLE_IMAGES} from '../data/siteConfig';
+import {useSiteData} from '../context/SiteDataContext';
 
 export function ContactPage() {
+  const {templeInfo} = useSiteData();
+
   return (
     <PageLayout
       title="Contact Us"
-      description="Contact Hai Duc Buddhist Pagoda in Regina, Saskatchewan. Verified telephone number (306-565-0539), address at 901 Cameron Street, Google Maps directions, and inquiry form."
+      description={`Contact ${templeInfo.name} in ${templeInfo.address.city}, ${templeInfo.address.province}. Telephone number (${templeInfo.phoneDisplay}), address at ${templeInfo.address.street}, Google Maps directions, and inquiry form.`}
       breadcrumbs={[{label: 'Contact Us'}]}
     >
       <PageBanner
         eyebrow="Get in Touch"
-        title="Contact Hai Duc Buddhist Pagoda"
+        title={`Contact ${templeInfo.name}`}
         subtitle="Reach out by telephone for visiting hours and temple inquiries, or preview our structured contact form below."
         imageUrl={TEMPLE_IMAGES.meditationHall}
         imageAlt="Illustrative peaceful wooden meditation hall bathed in warm natural light"
@@ -36,7 +35,7 @@ export function ContactPage() {
                     Temple Information
                   </h2>
                   <p className="text-sm text-[var(--text-secondary)]">
-                    Direct public contact details for {VERIFIED_TEMPLE_INFO.name}.
+                    Direct public contact details for {templeInfo.name}.
                   </p>
                 </div>
 
@@ -49,14 +48,14 @@ export function ContactPage() {
                     <div>
                       <p className="font-medium text-[var(--text-primary)]">Address</p>
                       <p className="text-[var(--text-secondary)] mt-0.5">
-                        {VERIFIED_TEMPLE_INFO.name}
+                        {templeInfo.name}
                         <br />
-                        {VERIFIED_TEMPLE_INFO.address.street}
+                        {templeInfo.address.street}
                         <br />
-                        {VERIFIED_TEMPLE_INFO.address.city},{' '}
-                        {VERIFIED_TEMPLE_INFO.address.province}{' '}
-                        {VERIFIED_TEMPLE_INFO.address.postalCode},{' '}
-                        {VERIFIED_TEMPLE_INFO.address.country}
+                        {templeInfo.address.city},{' '}
+                        {templeInfo.address.province}{' '}
+                        {templeInfo.address.postalCode},{' '}
+                        {templeInfo.address.country}
                       </p>
                     </div>
                   </div>
@@ -69,10 +68,10 @@ export function ContactPage() {
                     <div>
                       <p className="font-medium text-[var(--text-primary)]">Telephone</p>
                       <a
-                        href={VERIFIED_TEMPLE_INFO.phone.href}
+                        href={templeInfo.phoneHref}
                         className="inline-block mt-0.5 text-base font-medium text-[var(--accent-gold)] hover:underline tabular-nums"
                       >
-                        {VERIFIED_TEMPLE_INFO.phone.display}
+                        {templeInfo.phoneDisplay}
                       </a>
                       <p className="text-xs text-[var(--text-tertiary)] mt-0.5">
                         Tap on mobile devices to dial directly.
@@ -87,8 +86,10 @@ export function ContactPage() {
                     />
                     <div>
                       <p className="font-medium text-[var(--text-primary)]">Visiting Hours</p>
-                      <p className="text-[var(--text-secondary)] mt-0.5">
-                        {UNCONFIRMED_PLACEHOLDERS.visitingHoursNotice}
+                      <p className="text-[var(--text-secondary)] mt-0.5 whitespace-pre-line">
+                        {templeInfo.openingHours.trim()
+                          ? templeInfo.openingHours
+                          : templeInfo.openingHoursPlaceholderNote}
                       </p>
                     </div>
                   </div>
@@ -100,9 +101,18 @@ export function ContactPage() {
                     />
                     <div>
                       <p className="font-medium text-[var(--text-primary)]">Email</p>
-                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                        {UNCONFIRMED_PLACEHOLDERS.emailNotice}
-                      </p>
+                      {templeInfo.publicEmail.trim() ? (
+                        <a
+                          href={`mailto:${templeInfo.publicEmail.trim()}`}
+                          className="inline-block mt-0.5 text-sm font-medium text-[var(--accent-gold)] hover:underline break-all"
+                        >
+                          {templeInfo.publicEmail.trim()}
+                        </a>
+                      ) : (
+                        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                          {templeInfo.publicEmailPlaceholderNote}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -111,7 +121,7 @@ export function ContactPage() {
                   <p className="text-xs uppercase tracking-wider font-medium text-[var(--text-tertiary)]">
                     Maps &amp; Social Channels
                   </p>
-                  <SocialLocationLinks variant="labeled" includeDirections />
+                  <SocialLocationLinks variant="labeled" includeDirections placement="contact" />
                 </div>
               </div>
             </div>
@@ -129,7 +139,7 @@ export function ContactPage() {
                 Location Map
               </p>
               <h2 className="font-serif text-3xl font-medium text-[var(--text-primary)]">
-                901 Cameron Street, Regina
+                {templeInfo.address.street}, {templeInfo.address.city}
               </h2>
             </div>
             <LocationMap heightClass="h-[380px] sm:h-[440px]" />

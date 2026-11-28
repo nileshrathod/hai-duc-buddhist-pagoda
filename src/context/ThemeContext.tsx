@@ -1,39 +1,97 @@
-import React, {createContext, useContext, useEffect, useState, useCallback} from 'react';
+import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
+import {ResolvedTheme, ThemePreference} from '../types/cms';
+import {ADMIN_DEFAULT_THEME_KEY} from '../storage/siteStore';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = ResolvedTheme;
 
 interface ThemeContextValue {
-  theme: ThemeMode;
+  /** Effective resolved visual theme ('light' | 'dark') */
+  theme: ResolvedTheme;
+  /** Active preference ('system' | 'light' | 'dark') */
+  preference: ThemePreference;
+  /** True when the visitor explicitly chose a preference overriding the site default */
+  hasVisitorOverride: boolean;
+  /** Set visitor preference ('system' | 'light' | 'dark') */
+  setPreference: (pref: ThemePreference) => void;
+  /** Clear manual visitor override so the browser follows the site default theme */
+  clearVisitorOverride: () => void;
+  /** Convenience cycle / toggle */
   toggleTheme: () => void;
-  setTheme: (mode: ThemeMode) => void;
+  setTheme: (mode: ResolvedTheme) => void;
 }
 
-const STORAGE_KEY = 'hai-duc-theme';
+const VISITOR_STORAGE_KEY = 'hai-duc-visitor-theme';
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function getInitialTheme(): ThemeMode {
-  if (typeof window === 'undefined') return 'light';
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === 'dark') {
-      return 'dark';
-    }
-    if (stored === 'light') {
-      return 'light';
-    }
-  } catch {
-    // Ignore storage access errors in restricted frames
-  }
-  return 'light';
+function isThemePreference(val: string | null): val is ThemePreference {
+  return val === 'system' || val === 'light' || val === 'dark';
 }
 
-export function ThemeProvider({children}: {children: React.ReactNode}) {
-  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
+function getSystemResolvedTheme(): ResolvedTheme {
+  if (typeof window === 'undefined' || !window.matchMedia) return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
-  const applyThemeToDocument = useCallback((nextTheme: ThemeMode) => {
+function readVisitorPreference(): ThemePreference | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.localStorage.getItem(VISITOR_STORAGE_KEY);
+    return isThemePreference(val) ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+function readAdminDefaultPreference(): ThemePreference {
+  if (typeof window === 'undefined') return 'system';
+  try {
+    const val = window.localStorage.getItem(ADMIN_DEFAULT_THEME_KEY);
+    return isThemePreference(val) ? val : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function ThemeProvider({
+  children,
+  adminDefaultTheme,
+}: {
+  children: React.ReactNode;
+  adminDefaultTheme?: ThemePreference;
+}) {
+  const [visitorPref, setVisitorPref] = useState<ThemePreference | null>(readVisitorPreference);
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemResolvedTheme);
+
+  const effectivePreference: ThemePreference =
+    visitorPref ?? adminDefaultTheme ?? readAdminDefaultPreference();
+
+  const resolvedTheme: ResolvedTheme =
+    effectivePreference === 'system' ? systemTheme : effectivePreference;
+
+  // Listen live for OS/browser prefers-color-scheme changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setSystemTheme(e.matches ? 'dark' : 'light');
+    };
+
+    setSystemTheme(media.matches ? 'dark' : 'light');
+
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', handleChange);
+      return () => media.removeEventListener('change', handleChange);
+    }
+    media.addListener(handleChange);
+    return () => media.removeListener(handleChange);
+  }, []);
+
+  // Apply resolved theme cleanly to documentElement & meta theme-color
+  useEffect(() => {
     const root = document.documentElement;
-    if (nextTheme === 'dark') {
+    if (resolvedTheme === 'dark') {
       root.classList.add('dark');
       root.style.colorScheme = 'dark';
     } else {
@@ -42,29 +100,51 @@ export function ThemeProvider({children}: {children: React.ReactNode}) {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', nextTheme === 'dark' ? '#141414' : '#FAF8F2');
+      metaTheme.setAttribute('content', resolvedTheme === 'dark' ? '#141414' : '#FAF8F2');
     }
-  }, []);
+  }, [resolvedTheme]);
 
-  useEffect(() => {
-    applyThemeToDocument(theme);
+  const setPreference = useCallback((pref: ThemePreference) => {
+    setVisitorPref(pref);
     try {
-      window.localStorage.setItem(STORAGE_KEY, theme);
+      window.localStorage.setItem(VISITOR_STORAGE_KEY, pref);
     } catch {
       // Ignore storage access errors
     }
-  }, [theme, applyThemeToDocument]);
-
-  const setTheme = useCallback((mode: ThemeMode) => {
-    setThemeState(mode);
   }, []);
+
+  const clearVisitorOverride = useCallback(() => {
+    setVisitorPref(null);
+    try {
+      window.localStorage.removeItem(VISITOR_STORAGE_KEY);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const setTheme = useCallback(
+    (mode: ResolvedTheme) => {
+      setPreference(mode);
+    },
+    [setPreference]
+  );
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
+    setPreference(resolvedTheme === 'light' ? 'dark' : 'light');
+  }, [resolvedTheme, setPreference]);
 
   return (
-    <ThemeContext.Provider value={{theme, toggleTheme, setTheme}}>
+    <ThemeContext.Provider
+      value={{
+        theme: resolvedTheme,
+        preference: effectivePreference,
+        hasVisitorOverride: visitorPref !== null,
+        setPreference,
+        clearVisitorOverride,
+        toggleTheme,
+        setTheme,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );
