@@ -1,0 +1,6 @@
+{
+  "name": "Hai Duc Buddhist Pagoda",
+  "description": "Official digital sanctuary prototype for Hai Duc Buddhist Pagoda in Regina, Saskatchewan, Canada — exploring Vietnamese Mahayana Buddhist teachings, traditions, gallery, events, and visiting information.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
