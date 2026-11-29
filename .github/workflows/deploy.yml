@@ -5,6 +5,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      base_path:
+        description: 'Vite base path (keep "/" for custom domain pagoda.krusone.com, or "/hai-duc-buddhist-pagoda/" for subpath-only builds)'
+        required: false
+        default: '/'
+        type: string
 
 permissions:
   contents: read
@@ -45,7 +51,7 @@ jobs:
 
       - name: Build production bundle
         env:
-          VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          VITE_BASE_PATH: ${{ inputs.base_path || '/' }}
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: npm run build
 

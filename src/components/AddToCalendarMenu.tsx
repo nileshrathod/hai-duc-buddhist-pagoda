@@ -6,6 +6,7 @@ import {
   CalendarExportableEvent,
   downloadEventIcs,
 } from '../utils/calendarExport';
+import {resolveAppBasePath} from '../utils/basePath';
 
 interface AddToCalendarMenuProps {
   event: CalendarExportableEvent;
@@ -17,7 +18,7 @@ export function AddToCalendarMenu({event, align = 'left'}: AddToCalendarMenuProp
   const [downloadedNotice, setDownloadedNotice] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  const basePath = resolveAppBasePath();
   const eventUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${basePath}/events/${event.slug}` : '';
 

@@ -13,6 +13,8 @@ function normalizeBasePath(rawBase?: string): string {
   return withLeadingSlash.endsWith('/') ? withLeadingSlash : `${withLeadingSlash}/`;
 }
 
+const GITHUB_PAGES_PROJECT_BASE = '/hai-duc-buddhist-pagoda';
+
 function createGitHubPages404Html(basePath: string): string {
   const segmentsToKeep = basePath.split('/').filter(Boolean).length;
   return `<!doctype html>
@@ -24,6 +26,14 @@ function createGitHubPages404Html(basePath: string): string {
       (function () {
         var pathSegmentsToKeep = ${segmentsToKeep};
         var l = window.location;
+        if (
+          pathSegmentsToKeep === 0 &&
+          l.hostname.slice(-10) === '.github.io' &&
+          (l.pathname === '${GITHUB_PAGES_PROJECT_BASE}' ||
+            l.pathname.indexOf('${GITHUB_PAGES_PROJECT_BASE}/') === 0)
+        ) {
+          pathSegmentsToKeep = 1;
+        }
         var baseSegments = l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/');
         var routePath = l.pathname
           .slice(1)

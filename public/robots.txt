@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Optional: once published, uncomment and set your full deployed sitemap URL:
-# Sitemap: https://USERNAME.github.io/REPOSITORY/sitemap.xml
+# Sitemap: https://pagoda.krusone.com/sitemap.xml

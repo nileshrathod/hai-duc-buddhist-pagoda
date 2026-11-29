@@ -69,49 +69,56 @@ npm run preview
 The production build outputs static files into `dist/`, including:
 
 - Hashed JavaScript, CSS, and bundled photographs under `dist/assets/`
+- `dist/CNAME` copied from `public/CNAME` (`pagoda.krusone.com`) for GitHub Pages custom domain binding
 - `dist/404.html` generated automatically to match `VITE_BASE_PATH` for SPA deep-link routing
 - `dist/.nojekyll` to ensure GitHub Pages serves all static files directly
 
-## GitHub Repository & GitHub Pages Deployment
+## GitHub Repository, Custom Domain & GitHub Pages Deployment
 
-The repository includes `.github/workflows/deploy.yml`, which automatically detects the repository's GitHub Pages base path using `actions/configure-pages@v5` (no username or repository name is hardcoded).
+The repository is configured for custom-domain hosting at **`https://pagoda.krusone.com/`** via `.github/workflows/deploy.yml` and `public/CNAME`. Production builds default to base path `/` for the custom domain, while preserving optional subpath override (`VITE_BASE_PATH="/hai-duc-buddhist-pagoda/"`) via local builds or manual workflow dispatch.
 
 ### 1. Push the project to GitHub
 
-Create a new public repository on GitHub, then push your local project to the `main` branch:
+Push your changes to the `main` branch of `nileshrathod/hai-duc-buddhist-pagoda`:
 
 ```bash
-git init
 git add .
-git commit -m "Initial commit: Hai Duc Buddhist Pagoda website"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git push -u origin main
+git commit -m "Configure custom domain pagoda.krusone.com for GitHub Pages"
+git push origin main
 ```
 
-*(If your default branch uses a name other than `main`, update the branch name under `on.push.branches` in `.github/workflows/deploy.yml`.)*
+### 2. Configure DNS for `pagoda.krusone.com`
 
-### 2. Configure GitHub Pages Settings
+At your DNS provider for `krusone.com`, create the following DNS record:
 
-In your GitHub repository:
+- **Type**: `CNAME`
+- **Host / Name**: `pagoda`
+- **Value / Target**: `nileshrathod.github.io`
+- **TTL**: Automatic / Default
+
+### 3. Configure GitHub Pages Settings
+
+In `nileshrathod/hai-duc-buddhist-pagoda` on GitHub:
 
 1. Go to **Settings → Pages**.
-2. Under **Build and deployment → Source**, select **GitHub Actions**.
-3. Save the setting (if prompted).
+2. Under **Build and deployment → Source**, confirm **GitHub Actions** is selected.
+3. Under **Custom domain**, enter `pagoda.krusone.com` and click **Save**.
+4. Once GitHub verifies DNS propagation and provisions the TLS certificate, enable **Enforce HTTPS**.
+5. After custom domain activation, GitHub Pages automatically redirects `https://nileshrathod.github.io/hai-duc-buddhist-pagoda/` traffic to `https://pagoda.krusone.com/`.
 
-### 3. Optional: Configure the Interactive Google Map
+### 4. Optional: Configure the Interactive Google Map
 
 GitHub Pages hosts static browser files only and **cannot conceal private server-side secrets**. Any `VITE_*` variable is compiled into the public frontend JavaScript bundle.
 
 - **Without an API key**: The website works cleanly out of the box and displays an address card with direct **Get Directions**, **Google Maps**, and **Call** links.
 - **With an embedded Google Map**:
   1. Create a browser API key in Google Cloud Console with **Maps JavaScript API** and **Places API (New)** enabled.
-  2. Restrict the key by **HTTP referrer** to your GitHub Pages domain (e.g., `https://YOUR_USERNAME.github.io/*`) and restrict API scope to those two APIs only.
+  2. Restrict the key by **HTTP referrer** to allow `https://pagoda.krusone.com/*` (and `https://nileshrathod.github.io/*` if needed) and restrict API scope to those two APIs only.
   3. In GitHub, go to **Settings → Secrets and variables → Actions → Repository secrets** and add `VITE_GOOGLE_MAPS_API_KEY`.
 
-### 4. Deploy Updates
+### 5. Deploy Updates
 
-Every push to `main` automatically runs type-checking, builds `dist/` with the exact GitHub Pages base path, and publishes the site. You can also trigger a manual build anytime from the **Actions → Deploy to GitHub Pages → Run workflow** button.
+Every push to `main` automatically runs type-checking, builds `dist/` with base path `/` for `pagoda.krusone.com`, and publishes the site. You can also trigger a manual build anytime from **Actions → Deploy to GitHub Pages → Run workflow** (with an optional `base_path` input).
 
 ## Browser-Based Admin Panel (`/admin`) & Local Persistence
 

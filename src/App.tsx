@@ -17,6 +17,7 @@ import {DonatePage} from './pages/DonatePage';
 import {PrivacyPolicyPage} from './pages/PrivacyPolicyPage';
 import {NotFoundPage} from './pages/NotFoundPage';
 import {AdminPage} from './pages/admin/AdminPage';
+import {resolveAppBasePath} from './utils/basePath';
 
 function ScrollToTopOnNavigate() {
   const {pathname, hash} = useLocation();
@@ -60,7 +61,7 @@ function ThemedRouterApp() {
     };
   }, []);
 
-  const routerBase = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+  const routerBase = resolveAppBasePath() || '/';
 
   return (
     <ThemeProvider adminDefaultTheme={websiteSettings.defaultTheme}>
