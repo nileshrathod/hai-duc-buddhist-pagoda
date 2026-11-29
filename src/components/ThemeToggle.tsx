@@ -85,7 +85,7 @@ export function ThemeToggle({showLabel = false, className = ''}: ThemeToggleProp
         aria-expanded={open}
         aria-label={`Appearance theme: ${activeLabel}. Change theme`}
         title={`Theme: ${activeLabel}`}
-        className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] px-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors duration-200 cursor-pointer"
+        className="inline-flex items-center justify-center gap-1.5 min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] px-2 sm:px-2.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors duration-200 cursor-pointer shrink-0"
       >
         <ActiveIcon className="w-[17px] h-[17px]" aria-hidden="true" />
         <span className="sr-only">Theme: {activeLabel}</span>
@@ -95,7 +95,7 @@ export function ThemeToggle({showLabel = false, className = ''}: ThemeToggleProp
         <div
           role="menu"
           aria-label="Select appearance theme"
-          className="absolute right-0 mt-2 w-44 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-xl py-1.5 z-50"
+          className="absolute right-0 mt-2 w-44 max-w-[calc(100vw-1.5rem)] rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-xl py-1.5 z-50"
         >
           {OPTIONS.map((opt) => {
             const Icon = opt.icon;

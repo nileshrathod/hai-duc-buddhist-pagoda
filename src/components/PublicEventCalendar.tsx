@@ -172,17 +172,17 @@ export function PublicEventCalendar({
       <div className="space-y-4 min-w-0">
         {/* Calendar Header & Controls */}
         <div className="surface-card rounded-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={goPrevMonth}
               aria-label="Previous month"
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer shrink-0"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            <h2 className="font-serif text-2xl sm:text-[1.75rem] font-medium text-[var(--text-primary)] min-w-[175px] text-center">
+            <h2 className="font-serif text-xl sm:text-[1.75rem] font-medium text-[var(--text-primary)] flex-1 sm:flex-initial sm:min-w-[175px] text-center truncate">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </h2>
 
@@ -190,7 +190,7 @@ export function PublicEventCalendar({
               type="button"
               onClick={goNextMonth}
               aria-label="Next month"
-              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
+              className="inline-flex items-center justify-center min-h-[38px] min-w-[38px] sm:min-h-[40px] sm:min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer shrink-0"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -225,7 +225,7 @@ export function PublicEventCalendar({
             {weekdayHeaders.map((day) => (
               <div
                 key={day}
-                className="py-2.5 px-1.5 text-center text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
+                className="py-2 sm:py-2.5 px-0.5 sm:px-1.5 text-center text-[10px] sm:text-xs font-semibold uppercase tracking-normal sm:tracking-wider text-[var(--text-secondary)]"
               >
                 {day}
               </div>
@@ -241,7 +241,7 @@ export function PublicEventCalendar({
                 return (
                   <div
                     key={`empty-${cellIdx}`}
-                    className="min-h-[68px] sm:min-h-[96px] xl:min-h-[106px] bg-[var(--bg-muted)]/55 p-1.5"
+                    className="min-h-[58px] sm:min-h-[96px] xl:min-h-[106px] bg-[var(--bg-muted)]/55 p-1 sm:p-1.5"
                     aria-hidden="true"
                   />
                 );
@@ -258,13 +258,13 @@ export function PublicEventCalendar({
                 <div
                   key={dateKey}
                   onClick={() => setSelectedDateKey(dateKey)}
-                  className={`min-h-[68px] sm:min-h-[96px] xl:min-h-[106px] p-1.5 transition-colors cursor-pointer flex flex-col ${
+                  className={`min-h-[58px] sm:min-h-[96px] xl:min-h-[106px] p-1 sm:p-1.5 transition-colors cursor-pointer flex flex-col min-w-0 ${
                     isSelected
                       ? 'bg-[var(--accent-gold-soft)] ring-1 ring-inset ring-[var(--accent-gold)]/55'
                       : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]/65'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1 mb-1">
+                  <div className="flex items-center justify-between gap-0.5 sm:gap-1 mb-1">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -275,7 +275,7 @@ export function PublicEventCalendar({
                         dayEvents.length === 1 ? 'event' : 'events'
                       }`}
                       aria-pressed={isSelected}
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-medium tabular-nums cursor-pointer ${
+                      className={`inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[11px] sm:text-xs font-medium tabular-nums cursor-pointer shrink-0 ${
                         isToday
                           ? 'bg-[var(--accent-gold)] text-white'
                           : isSelected

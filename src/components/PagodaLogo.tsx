@@ -5,7 +5,7 @@ interface PagodaLogoProps {
 
 export function PagodaLogo({className = '', showWordmark = true}: PagodaLogoProps) {
   return (
-    <span className={`inline-flex items-center gap-3 whitespace-nowrap shrink-0 ${className}`}>
+    <span className={`inline-flex items-center gap-2 sm:gap-3 min-w-0 max-w-full ${className}`}>
       <svg
         width="34"
         height="34"
@@ -13,7 +13,7 @@ export function PagodaLogo({className = '', showWordmark = true}: PagodaLogoProp
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="w-7 h-7 sm:w-[34px] sm:h-[34px] shrink-0"
       >
         <circle
           cx="32"
@@ -45,7 +45,7 @@ export function PagodaLogo({className = '', showWordmark = true}: PagodaLogoProp
       </svg>
       {showWordmark && (
         <span
-          className="font-serif text-[1.2rem] sm:text-[1.35rem] font-semibold tracking-tight whitespace-nowrap"
+          className="font-serif text-[1.05rem] min-[380px]:text-[1.15rem] sm:text-[1.35rem] font-semibold tracking-tight truncate"
           style={{color: 'var(--text-primary)'}}
         >
           Hai Duc Buddhist Pagoda

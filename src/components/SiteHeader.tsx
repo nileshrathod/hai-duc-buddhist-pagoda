@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {Link, useLocation} from 'react-router-dom';
-import {LayoutDashboard, Menu} from 'lucide-react';
+import {Menu} from 'lucide-react';
 import {PRIMARY_NAV_LINKS} from '../data/siteConfig';
 import {PagodaLogo} from './PagodaLogo';
 import {ThemeToggle} from './ThemeToggle';
@@ -31,18 +31,18 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 transition-all duration-200 border-b ${
+        className={`sticky top-0 z-40 w-full transition-all duration-200 border-b ${
           scrolled
             ? 'border-[var(--border-subtle)] shadow-[var(--shadow-soft)] backdrop-blur-md'
             : 'border-transparent'
         }`}
         style={{backgroundColor: 'var(--header-bg)'}}
       >
-        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3 lg:gap-5 xl:gap-8 px-4 sm:px-6 lg:px-8 h-[68px]">
+        <div className="mx-auto flex w-full max-w-[1380px] items-center justify-between gap-2 sm:gap-3 lg:gap-5 xl:gap-8 px-3 sm:px-6 lg:px-8 h-[64px] sm:h-[68px]">
           <Link
             to="/"
             aria-label="Hai Duc Buddhist Pagoda — Return to homepage"
-            className="focus-visible:outline-none shrink-0"
+            className="focus-visible:outline-none min-w-0 flex-1 sm:flex-initial"
           >
             <PagodaLogo />
           </Link>
@@ -78,7 +78,7 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <SocialLocationLinks
               variant="icons"
               placement="header"
@@ -90,13 +90,16 @@ export function SiteHeader() {
 
             <Link
               to="/admin"
+              aria-label="Admin Panel"
               aria-current={isAdminActive ? 'page' : undefined}
-              title="Open Admin Portal (Client Demonstration)"
-              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 sm:px-3.5 py-2 rounded-md border border-[#1B5C61] bg-[#1F656A] text-[#FFFFFF] text-xs sm:text-sm font-medium hover:bg-[#174F53] hover:border-[#144549] dark:border-[#4BA3AA]/55 dark:bg-[#23747A] dark:text-[#F6FBFB] dark:hover:bg-[#2C8A91] dark:hover:border-[#6AC4CB]/70 transition-colors duration-200 whitespace-nowrap shrink-0"
+              title="Admin Panel"
+              className={`inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-md border text-xs font-semibold transition-colors duration-200 shrink-0 ${
+                isAdminActive
+                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]'
+              }`}
             >
-              <LayoutDashboard className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Admin Portal</span>
-              <span className="sm:hidden">Admin</span>
+              A
             </Link>
 
             <Link
@@ -113,7 +116,7 @@ export function SiteHeader() {
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>

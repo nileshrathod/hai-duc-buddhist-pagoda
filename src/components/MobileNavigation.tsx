@@ -1,6 +1,6 @@
 import React, {useEffect, useRef} from 'react';
 import {Link, useLocation} from 'react-router-dom';
-import {LayoutDashboard, Phone, X} from 'lucide-react';
+import {Phone, X} from 'lucide-react';
 import {PRIMARY_NAV_LINKS, SECONDARY_NAV_LINKS} from '../data/siteConfig';
 import {useSiteData} from '../context/SiteDataContext';
 import {PagodaLogo} from './PagodaLogo';
@@ -104,19 +104,10 @@ export function MobileNavigation({isOpen, onClose, returnFocusTo}: MobileNavigat
           </ul>
 
           <div className="mt-6 pt-6 border-t border-[var(--border-subtle)] space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-[var(--text-secondary)]">Appearance</span>
               <ThemeToggle showLabel />
             </div>
-
-            <Link
-              to="/admin"
-              onClick={onClose}
-              className="flex items-center justify-center gap-2 w-full min-h-[44px] px-4 py-2.5 rounded-md border border-[#1B5C61] bg-[#1F656A] text-[#FFFFFF] text-sm font-medium hover:bg-[#174F53] dark:border-[#4BA3AA]/55 dark:bg-[#23747A] dark:text-[#F6FBFB] dark:hover:bg-[#2C8A91] transition-colors"
-            >
-              <LayoutDashboard className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Admin Portal</span>
-            </Link>
 
             <Link
               to="/visit"
@@ -136,11 +127,22 @@ export function MobileNavigation({isOpen, onClose, returnFocusTo}: MobileNavigat
           </div>
         </nav>
 
-        <div className="px-5 py-4 border-t border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
-          <p className="font-medium text-[var(--text-primary)]">{templeInfo.name}</p>
-          <p className="mt-0.5">
-            {templeInfo.address.street}, {templeInfo.address.city}, {templeInfo.address.provinceCode}
-          </p>
+        <div className="px-5 py-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
+          <div className="min-w-0">
+            <p className="font-medium text-[var(--text-primary)] truncate">{templeInfo.name}</p>
+            <p className="mt-0.5 truncate">
+              {templeInfo.address.street}, {templeInfo.address.city}, {templeInfo.address.provinceCode}
+            </p>
+          </div>
+          <Link
+            to="/admin"
+            onClick={onClose}
+            aria-label="Admin Panel"
+            title="Admin Panel"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors shrink-0"
+          >
+            A
+          </Link>
         </div>
       </div>
     </div>

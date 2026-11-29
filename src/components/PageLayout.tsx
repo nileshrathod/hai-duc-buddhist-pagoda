@@ -40,7 +40,7 @@ export function PageLayout({title, description, breadcrumbs, children}: PageLayo
     websiteSettings.announcementEnabled && websiteSettings.announcementText.trim().length > 0;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-md focus:bg-[var(--accent-gold)] focus:text-white focus:text-sm focus:font-medium"

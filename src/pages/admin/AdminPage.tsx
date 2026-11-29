@@ -111,20 +111,20 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]">
       {/* Top Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-        <div className="px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-30 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+        <div className="px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open admin navigation"
-              className="lg:hidden inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
               <PagodaLogo showWordmark={false} />
               <div className="min-w-0">
                 <p className="font-serif text-base sm:text-lg font-medium text-[var(--text-primary)] truncate leading-tight">
@@ -137,11 +137,11 @@ export function AdminPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <ThemeToggle />
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-page)] text-xs sm:text-sm font-medium text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition-colors whitespace-nowrap"
             >
               <span className="hidden sm:inline">View Public Site</span>
               <span className="sm:hidden">Public</span>
@@ -151,7 +151,7 @@ export function AdminPage() {
               type="button"
               onClick={handleExitDemo}
               title="Exit Admin Demo"
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-xs sm:text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-page)] text-xs sm:text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden md:inline">Exit Demo</span>
@@ -176,7 +176,7 @@ export function AdminPage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 max-w-md rounded-sm border shadow-lg px-4 py-3 flex items-start gap-2.5 text-sm transition-all bg-[var(--bg-surface)] border-[var(--border-strong)]"
+          className="fixed bottom-4 left-4 right-4 sm:bottom-5 sm:left-auto sm:right-5 z-50 sm:max-w-md rounded-sm border shadow-lg px-4 py-3 flex items-start gap-2.5 text-sm transition-all bg-[var(--bg-surface)] border-[var(--border-strong)]"
         >
           {toast.tone === 'error' ? (
             <AlertCircle className="w-4 h-4 mt-0.5 text-red-600 dark:text-red-400 shrink-0" />

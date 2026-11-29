@@ -79,7 +79,7 @@ export function AddToCalendarMenu({event, align = 'left'}: AddToCalendarMenuProp
         <div
           role="menu"
           aria-label="Choose a calendar option"
-          className={`absolute z-30 mt-2 w-72 rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft)] py-2 ${
+          className={`absolute z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-soft)] py-2 ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
